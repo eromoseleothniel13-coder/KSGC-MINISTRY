@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Ministry Focus | Knowledge Of Salvation Glorious Church
+    </title>
+
+    <link rel="stylesheet"
+          href="css/style.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+
+<body>
+
+
+<!-- =================================================
+     NAVIGATION
+================================================= -->
+
+<nav>
+
+    <a href="index.html"
+       class="logo">
+
+        <img src="images/logo.png"
+             alt="KSGC Logo">
+
+    </a>
+
+
+    <div class="menu-toggle"
+         onclick="toggleMenu()">
+
+        ☰
+
+    </div>
+
+
+    <div class="nav-links"
+         id="navLinks">
+
+
+        <a href="index.html"
+           onclick="closeMenu()">
+            Home
+        </a>
+
+
+        <!-- ================= WHO WE ARE ================= -->
+
+        <div class="dropdown">
+
+            <a href="#"
+               class="dropbtn"
+               onclick="toggleDropdown(event)">
+
+                Who We Are
+
+                <span>▾</span>
+
+            </a>
+
+
+            <div class="dropdown-content">
+
+                <a href="about.html"
+                   onclick="closeMenu()">
+                    About Us
+                </a>
+
+                <a href="purpose.html"
+                   onclick="closeMenu()">
+                    Our Purpose
+                </a>
+
+                <a href="mission.html"
+                   onclick="closeMenu()">
+                    Our Mission
+                </a>
+
+                <a href="statement-of-faith.html"
+                   onclick="closeMenu()">
+                    Statement of Faith
+                </a>
+
+                <a href="covenant.html"
+                   onclick="closeMenu()">
+                    Covenant
+                </a>
+
+                <a href="ministry-focus.html"
+                   onclick="closeMenu()">
+                    Ministry Focus
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <a href="index.html#Contact"
+           onclick="closeMenu()">
+
+            Contact
+
+        </a>
+
+
+    </div>
+
+</nav>
+
+
+
+<!-- =================================================
+     MINISTRY FOCUS
+================================================= -->
+
+<section id="MinistryFocus"class="animate-on-scroll">
+
+
+    <h2>
+        MINISTRY FOCUS
+    </h2>
+
+
+    <p class="ministry-intro">
+
+        Our ministry is committed to raising believers,
+        strengthening lives, and helping people discover
+        and fulfil God's purpose for their lives.
+
+    </p>
+
+
+    <div class="focus-line">
+
+
+        <!-- ================= MISSION ================= -->
+
+        <div class="focus-card">
+
+
+            <div class="focus-circle">
+
+                <i class="fa-solid fa-cross"></i>
+
+            </div>
+
+
+            <h3>
+                MISSION
+            </h3>
+
+
+            <p>
+
+                To proclaim the Gospel of Jesus Christ,
+                reach souls with the message of salvation,
+                and establish believers in the truth of
+                God's Word.
+
+            </p>
+
+
+        </div>
+
+
+
+        <!-- ================= DISCIPLESHIP ================= -->
+
+        <div class="focus-card">
+
+
+            <div class="focus-circle">
+
+                <i class="fa-solid fa-book-bible"></i>
+
+            </div>
+
+
+            <h3>
+                DISCIPLESHIP
+            </h3>
+
+
+            <p>
+
+                To raise committed disciples of Christ
+                through sound biblical teaching,
+                spiritual growth, fellowship, prayer,
+                and practical Christian living.
+
+            </p>
+
+
+        </div>
+
+
+
+        <!-- ================= PURPOSE ================= -->
+
+        <div class="focus-card">
+
+
+            <div class="focus-circle">
+
+                <i class="fa-solid fa-compass"></i>
+
+            </div>
+
+
+            <h3>
+
+                DISCOVERING &amp; FULFILLING
+                GOD'S PURPOSE
+
+            </h3>
+
+
+            <p>
+
+                To help every believer discover their
+                God-given purpose, develop their gifts,
+                and faithfully fulfil their calling
+                for the glory of God.
+
+            </p>
+
+
+        </div>
+
+
+    </div>
+
+
+</section>
+
+
+
+<!-- =================================================
+     JAVASCRIPT
+================================================= -->
+
+<script>
+
+function toggleMenu(){
+
+    document
+        .getElementById("navLinks")
+        .classList
+        .toggle("show");
+
+}
+
+
+function closeMenu(){
+
+    document
+        .getElementById("navLinks")
+        .classList
+        .remove("show");
+
+}
+
+
+function toggleDropdown(event){
+
+    event.preventDefault();
+
+    const dropdown =
+        event.currentTarget.parentElement;
+
+    dropdown.classList.toggle("show");
+
+}
+
+</script>
+<!-- SCROLL TO TOP BUTTON -->
+
+<button id="scrollTopBtn"
+        aria-label="Scroll to top">
+
+    ↑
+
+</button>
+
+
+<script>
+
+window.addEventListener("scroll", function () {
+
+    const button = document.getElementById("scrollTopBtn");
+
+    if (window.scrollY > 300) {
+
+        button.classList.add("show");
+
+    } else {
+
+        button.classList.remove("show");
+
+    }
+
+});
+
+
+document.getElementById("scrollTopBtn").addEventListener("click", function () {
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+});
+
+</script>
+
+</body>
+
+</html>

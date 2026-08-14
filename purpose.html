@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Our Purpose | Knowledge Of Salvation Glorious Church</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<!-- ================= NAVIGATION ================= -->
+
+<nav>
+
+    <a href="index.html#Home" class="logo">
+        <img src="images/logo.png" alt="KSGC Logo">
+    </a>
+
+    <div class="menu-toggle" onclick="toggleMenu()">
+        <i class="fa-solid fa-bars"></i>
+    </div>
+
+    <div class="nav-links" id="navLinks">
+
+        <a href="index.html#Home" onclick="closeMenu()">Home</a>
+
+        <a href="about.html" onclick="closeMenu()">About</a>
+
+        <a href="purpose.html" onclick="closeMenu()">Purpose</a>
+
+        <a href="index.html#Mission" onclick="closeMenu()">Mission</a>
+
+        <a href="index.html#MinistryFocus" onclick="closeMenu()">Ministry Focus</a>
+
+        <a href="index.html#Contact" onclick="closeMenu()">Contact</a>
+
+    </div>
+
+</nav>
+
+
+<!-- ================= PURPOSE ================= -->
+
+<section id="Purpose">
+
+    <h2>OUR PURPOSE</h2>
+
+    <div class="purpose-box">
+
+        <p class="purpose-text">
+
+            TO PREPARE A GLORIOUS CHURCH FOR THE COMING OF JESUS CHRIST.
+
+        </p>
+
+
+        <div class="scripture-container">
+
+
+            <!-- LUKE 1:77 -->
+
+            <div class="scripture-card"
+                 onclick="openVerse(
+                 'Luke 1:77',
+                 'To give knowledge of salvation unto his people by the remission of their sins.'
+                 )">
+
+                <img src="images/bible.png"
+                     class="bible-icon"
+                     alt="Holy Bible">
+
+                <h3>LUKE 1:77</h3>
+
+            </div>
+
+
+            <!-- EPHESIANS 5:27 -->
+
+            <div class="scripture-card"
+                 onclick="openVerse(
+                 'Ephesians 5:27',
+                 'That he might present it to himself a glorious church, not having spot, or wrinkle, or any such thing; but that it should be holy and without blemish.'
+                 )">
+
+                <img src="images/bible.png"
+                     class="bible-icon"
+                     alt="Holy Bible">
+
+                <h3>EPHESIANS 5:27</h3>
+
+            </div>
+
+
+            <!-- OBADIAH 1:17 -->
+
+            <div class="scripture-card"
+                 onclick="openVerse(
+                 'Obadiah 1:17',
+                 'But upon mount Zion shall be deliverance, and there shall be holiness; and the house of Jacob shall possess their possessions.'
+                 )">
+
+                <img src="images/bible.png"
+                     class="bible-icon"
+                     alt="Holy Bible">
+
+                <h3>OBADIAH 1:17</h3>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= BIBLE POPUP ================= -->
+
+<div class="popup" id="versePopup">
+
+    <div class="popup-content">
+
+        <span class="close" onclick="closeVerse()">
+            &times;
+        </span>
+
+        <div class="bible-book">
+
+            <div class="bible-page">
+
+                <h2 id="verseTitle">
+                    Obadiah 1:17
+                </h2>
+
+                <p id="verseText">
+
+                    But upon mount Zion shall be deliverance,
+                    and there shall be holiness; and the house
+                    of Jacob shall possess their possessions.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+function openVerse(title, verse) {
+
+    document.getElementById("verseTitle").innerHTML = title;
+
+    document.getElementById("verseText").innerHTML = verse;
+
+    document.getElementById("versePopup").style.display = "flex";
+
+}
+
+
+function closeVerse() {
+
+    document.getElementById("versePopup").style.display = "none";
+
+}
+
+
+function toggleMenu() {
+
+    document.getElementById("navLinks").classList.toggle("show");
+
+}
+
+
+function closeMenu() {
+
+    document.getElementById("navLinks").classList.remove("show");
+
+}
+
+</script>
+ 
+<!-- SCROLL TO TOP BUTTON -->
+
+<button id="scrollTopBtn"
+        aria-label="Scroll to top">
+
+    ↑
+
+</button>
+
+
+<script>
+
+window.addEventListener("scroll", function () {
+
+    const button = document.getElementById("scrollTopBtn");
+
+    if (window.scrollY > 300) {
+
+        button.classList.add("show");
+
+    } else {
+
+        button.classList.remove("show");
+
+    }
+
+});
+
+
+document.getElementById("scrollTopBtn").addEventListener("click", function () {
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+});
+
+</script>
+</body>
+
+</html>

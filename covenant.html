@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        God's Covenant with KSGC | Knowledge Of Salvation Glorious Church
+    </title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+
+<!-- ================= NAVIGATION ================= -->
+
+<nav>
+
+    <a href="index.html" class="logo">
+
+        <img src="images/logo.png"
+             alt="KSGC Logo">
+
+    </a>
+
+
+    <div class="menu-toggle"
+         onclick="toggleMenu()">
+
+        ☰
+
+    </div>
+
+
+    <div class="nav-links" id="navLinks">
+
+
+        <a href="index.html"
+           onclick="closeMenu()">
+            Home
+        </a>
+
+
+        <!-- ================= WHO WE ARE ================= -->
+
+        <div class="dropdown">
+
+            <a href="#"
+               class="dropbtn"
+               onclick="toggleDropdown(event)">
+
+                Who We Are
+                <span>▾</span>
+
+            </a>
+
+
+            <div class="dropdown-content">
+
+                <a href="about.html"
+                   onclick="closeMenu()">
+                    About Us
+                </a>
+
+                <a href="purpose.html"
+                   onclick="closeMenu()">
+                    Our Purpose
+                </a>
+
+                <a href="mission.html"
+                   onclick="closeMenu()">
+                    Our Mission
+                </a>
+
+                <a href="statement-of-faith.html"
+                   onclick="closeMenu()">
+                    Statement of Faith
+                </a>
+
+                <a href="covenant.html"
+                   onclick="closeMenu()">
+                    Covenant
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <a href="index.html#MinistryFocus"
+           onclick="closeMenu()">
+            Ministry Focus
+        </a>
+
+
+        <a href="index.html#Contact"
+           onclick="closeMenu()">
+            Contact
+        </a>
+
+
+    </div>
+
+</nav>
+
+
+
+<!-- ================= COVENANT ================= -->
+
+<section class="covenant-section">
+
+
+    <h1>
+        GOD'S COVENANT WITH KSGC
+    </h1>
+
+
+    <p class="covenant-intro">
+
+        God's Covenant with Knowledge Of Salvation Glorious Church.
+
+    </p>
+
+
+    <div class="covenant-box">
+
+
+        <div class="covenant-icon">
+
+            <i class="fa-solid fa-handshake"></i>
+
+        </div>
+
+
+        <h2>
+            REVELATION 21:4–7
+        </h2>
+
+
+        <div class="covenant-scripture">
+
+
+            <p>
+                “And God shall wipe away all tears from their eyes;
+                and there shall be no more death, neither sorrow,
+                nor crying, neither shall there be any more pain:
+                for the former things are passed away.”
+            </p>
+
+
+            <p>
+                “And he that sat upon the throne said, Behold,
+                I make all things new. And he said unto me,
+                Write: for these words are true and faithful.”
+            </p>
+
+
+            <p>
+                “And he said unto me, It is done. I am Alpha and
+                Omega, the beginning and the end. I will give unto
+                him that is athirst of the fountain of the water
+                of life freely.”
+            </p>
+
+
+            <p>
+                “He that overcometh shall inherit all things;
+                and I will be his God, and he shall be my son.”
+            </p>
+
+
+        </div>
+
+
+        <div class="covenant-message">
+
+            <p>
+                This covenant is a promise from God to His people,
+                assuring them of His presence, guidance, and blessings
+                in their lives. It is a reminder of the hope and joy
+                that comes from a relationship with Him.
+            </p>
+        </div>
+
+
+    </div>
+
+</section>
+
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+
+function toggleMenu(){
+
+    document
+        .getElementById("navLinks")
+        .classList
+        .toggle("show");
+
+}
+
+
+function closeMenu(){
+
+    document
+        .getElementById("navLinks")
+        .classList
+        .remove("show");
+
+}
+
+function toggleDropdown(event){
+
+    event.preventDefault();
+
+    const dropdown =
+        event.currentTarget.parentElement;
+
+    dropdown.classList.toggle("show");
+
+}
+
+
+</script>
+
+<!-- SCROLL TO TOP BUTTON -->
+
+<button id="scrollTopBtn"
+        aria-label="Scroll to top">
+
+    ↑
+
+</button>
+
+
+<script>
+
+window.addEventListener("scroll", function () {
+
+    const button = document.getElementById("scrollTopBtn");
+
+    if (window.scrollY > 300) {
+
+        button.classList.add("show");
+
+    } else {
+
+        button.classList.remove("show");
+
+    }
+
+});
+
+
+document.getElementById("scrollTopBtn").addEventListener("click", function () {
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+});
+
+</script>
+</body>
+
+</html>
