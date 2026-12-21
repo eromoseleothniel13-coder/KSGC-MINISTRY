@@ -18,7 +18,11 @@ const multer = require("multer");
 const ffmpegPath = require("ffmpeg-static");
 
 const app = express();
-const db = new Database(path.join(__dirname, "ksgc.db"));
+const db = new Database(
+    process.env.NODE_ENV === "production"
+        ? "/var/data/ksgc.db"
+        : path.join(__dirname, "ksgc.db")
+);
 const recordingStorageDirectory = path.resolve(__dirname, "..", "ksgc-recordings");
 const recordingProcessProgress = new Map();
 const isProduction = process.env.NODE_ENV === "production";
