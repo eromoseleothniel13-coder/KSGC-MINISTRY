@@ -1,0 +1,4300 @@
+/* =========================================================
+   KSGC WEBSITE
+   KNOWLEDGE OF SALVATION GLORIOUS CHURCH
+   COMPLETE STYLE SHEET
+========================================================= */
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:#f5f5f5;
+    color:#222;
+    overflow-x:hidden;
+}
+
+img{
+    max-width:100%;
+}
+
+a{
+    text-decoration:none;
+}
+
+button{
+    font-family:inherit;
+}
+
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+nav{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+
+    min-height:90px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #00145c,
+            #0026a3,
+            #00145c
+        );
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:12px 35px;
+
+    z-index:1000;
+
+    box-shadow:
+        0 5px 20px rgba(0,0,0,.3);
+
+    border-bottom:2px solid rgba(255,215,0,.45);
+}
+
+
+/* =========================================================
+   LOGO
+========================================================= */
+
+.logo{
+    display:flex;
+    align-items:center;
+}
+
+.logo img{
+    height:65px;
+    width:auto;
+    display:block;
+}
+
+
+/* =========================================================
+   NAV LINKS
+========================================================= */
+
+.nav-links{
+    display:flex;
+    align-items:center;
+    gap:25px;
+}
+
+.nav-links > a,
+.dropbtn{
+    color:white;
+    font-size:17px;
+    font-weight:bold;
+
+    padding:12px 8px;
+
+    transition:.3s;
+
+    cursor:pointer;
+}
+
+.nav-links > a:hover,
+.dropbtn:hover{
+    color:gold;
+}
+
+
+/* =========================================================
+   DROPDOWN
+========================================================= */
+
+.dropdown{
+    position:relative;
+}
+
+.dropbtn{
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+.dropdown-content{
+    display:none;
+
+    position:absolute;
+
+    top:100%;
+    left:0;
+
+    min-width:240px;
+
+    background:
+        linear-gradient(
+            180deg,
+            #00145c,
+            #00227e
+        );
+
+    border:1px solid rgba(255,215,0,.4);
+
+    border-radius:0 0 15px 15px;
+
+    padding:10px 0;
+
+    box-shadow:
+        0 12px 30px rgba(0,0,0,.35);
+
+    z-index:1001;
+}
+
+.dropdown-content a{
+    display:block;
+
+    padding:13px 20px;
+
+    color:white !important;
+
+    font-size:16px;
+
+    white-space:nowrap;
+
+    transition:.3s;
+}
+
+.dropdown-content a:hover{
+    background:rgba(255,215,0,.12);
+    color:gold !important;
+    padding-left:27px;
+}
+
+.dropdown:hover .dropdown-content{
+    display:block;
+}
+
+
+/* =========================================================
+   HAMBURGER
+========================================================= */
+
+.menu-toggle{
+    display:none;
+
+    font-size:34px;
+
+    color:white;
+
+    cursor:pointer;
+
+    user-select:none;
+}
+
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.hero{
+    min-height:100vh;
+
+    background:
+        linear-gradient(
+            rgba(0,0,0,.62),
+            rgba(0,0,0,.62)
+        ),
+        url("church.jpg");
+
+    background-size:cover;
+    background-position:center;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+    align-items:center;
+
+    text-align:center;
+
+    padding:130px 20px 60px;
+
+    position:relative;
+}
+
+.hero h1{
+    color:white;
+
+    font-size:55px;
+
+    text-transform:uppercase;
+
+    max-width:1000px;
+
+    line-height:1.15;
+
+    margin-bottom:25px;
+
+    text-shadow:
+        0 4px 15px rgba(0,0,0,.7);
+}
+
+.hero p{
+    color:white;
+
+    font-size:23px;
+
+    line-height:1.8;
+
+    max-width:850px;
+
+    margin-bottom:40px;
+}
+
+.hero-buttons{
+    display:flex;
+
+    gap:20px;
+
+    flex-wrap:wrap;
+
+    justify-content:center;
+}
+
+.hero button{
+    background:gold;
+
+    color:#111;
+
+    border:none;
+
+    padding:15px 35px;
+
+    font-size:18px;
+
+    border-radius:50px;
+
+    cursor:pointer;
+
+    font-weight:bold;
+
+    transition:.35s;
+}
+
+.hero button:hover{
+    background:white;
+
+    transform:translateY(-5px);
+
+    box-shadow:
+        0 10px 25px rgba(0,0,0,.3);
+}
+
+
+/* =========================================================
+   GENERAL SECTION HEADING
+========================================================= */
+
+.section-title{
+    color:gold;
+
+    font-family:Georgia,serif;
+
+    font-size:42px;
+
+    text-align:center;
+
+    margin-bottom:40px;
+}
+
+
+/* =========================================================
+   ABOUT SECTION
+========================================================= */
+
+#About{
+
+    min-height:100vh;
+
+    background:
+        linear-gradient(
+            135deg,
+            #001f8b,
+            #07154f 55%,
+            #4d3500
+        );
+
+    padding:170px 20px 100px;
+
+    text-align:center;
+
+    position:relative;
+
+    overflow:hidden;
+}
+
+#About h2{
+
+    color:gold;
+
+    font-family:Georgia,serif;
+
+    font-size:42px;
+
+    margin-bottom:30px;
+
+    animation:glow 6s infinite;
+}
+
+#About p{
+
+    max-width:900px;
+
+    margin:auto;
+
+    background:rgba(255,255,255,.08);
+
+    padding:40px;
+
+    border-radius:25px;
+
+    color:white;
+
+    font-size:21px;
+
+    line-height:1.8;
+
+    border:1px solid rgba(255,215,0,.4);
+
+    box-shadow:
+        0 15px 40px rgba(0,0,0,.2);
+}
+
+
+/* =========================================================
+   PURPOSE SECTION
+========================================================= */
+
+#Purpose{
+
+    min-height:100vh;
+
+    background:
+        radial-gradient(
+            circle at top right,
+            rgba(255,215,0,.14),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #001f8b,
+            #07154f 55%,
+            #4d3500
+        );
+
+    padding:160px 20px 100px;
+
+    text-align:center;
+
+    position:relative;
+
+    overflow:hidden;
+}
+
+#Purpose::before{
+
+    content:"";
+
+    position:absolute;
+
+    width:450px;
+    height:450px;
+
+    border:2px solid rgba(255,215,0,.12);
+
+    border-radius:50%;
+
+    top:-220px;
+    left:-180px;
+}
+
+#Purpose h2{
+
+    color:gold;
+
+    font-family:Georgia,serif;
+
+    font-size:45px;
+
+    margin-bottom:20px;
+
+    animation:glow 6s infinite;
+
+    position:relative;
+
+    z-index:2;
+}
+
+.purpose-subtitle{
+
+    color:white;
+
+    font-size:19px;
+
+    margin-bottom:55px;
+
+    opacity:.85;
+}
+
+.purpose-box{
+
+    width:95%;
+
+    max-width:1100px;
+
+    margin:auto;
+
+    background:
+        rgba(255,255,255,.07);
+
+    border:1px solid rgba(255,215,0,.4);
+
+    border-radius:40px 15px 40px 15px;
+
+    padding:55px;
+
+    box-shadow:
+        0 20px 50px rgba(0,0,0,.25);
+
+    position:relative;
+
+    z-index:2;
+}
+
+.purpose-text{
+
+    color:white;
+
+    font-family:Georgia,serif;
+
+    font-size:29px;
+
+    font-weight:bold;
+
+    line-height:1.8;
+
+    margin-bottom:50px;
+}
+
+
+/* =========================================================
+   SCRIPTURE CARDS
+========================================================= */
+
+.scripture-container{
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:30px;
+
+    flex-wrap:wrap;
+}
+
+.scripture-card{
+
+    width:270px;
+
+    min-height:220px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.12),
+            rgba(255,255,255,.04)
+        );
+
+    border:2px solid gold;
+
+    border-radius:30px 10px 30px 10px;
+
+    padding:30px;
+
+    cursor:pointer;
+
+    transition:.4s;
+
+    text-align:center;
+
+    box-shadow:
+        0 10px 30px rgba(0,0,0,.2);
+}
+
+.scripture-card:hover{
+
+    transform:
+        translateY(-12px)
+        rotate(-1deg);
+
+    box-shadow:
+        0 15px 35px rgba(0,0,0,.25),
+        0 0 30px rgba(255,215,0,.35);
+}
+
+.bible-icon{
+
+    width:110px;
+
+    margin-bottom:18px;
+
+    transition:.3s;
+}
+
+.scripture-card:hover .bible-icon{
+
+    transform:
+        scale(1.08)
+        rotate(2deg);
+}
+
+.scripture-card h3{
+
+    color:gold;
+
+    font-family:Georgia,serif;
+
+    font-size:22px;
+}
+
+
+/* =========================================================
+   MISSION
+========================================================= */
+
+#Mission{
+
+    min-height:100vh;
+
+    background:
+        linear-gradient(
+            135deg,
+            #07154f,
+            #001f8b,
+            #4d3500
+        );
+
+    padding:160px 20px 100px;
+
+    text-align:center;
+}
+
+#Mission h2{
+
+    color:gold;
+
+    font-family:Georgia,serif;
+
+    font-size:45px;
+
+    margin-bottom:55px;
+
+    animation:glow 6s infinite;
+}
+
+.mission-container{
+
+    max-width:1300px;
+
+    margin:auto;
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(auto-fit,minmax(320px,1fr));
+
+    gap:30px;
+}
+
+.mission-card{
+
+    background:
+        rgba(255,255,255,.07);
+
+    border:
+
+        1px solid
+        rgba(255,215,0,.35);
+
+    border-radius:25px;
+
+    padding:35px;
+
+    transition:.4s;
+
+    box-shadow:
+        0 10px 30px rgba(0,0,0,.2);
+
+    text-align:center;
+}
+
+.mission-card:hover{
+
+    transform:translateY(-10px);
+
+    border-color:gold;
+
+    box-shadow:
+        0 15px 40px rgba(0,0,0,.25),
+        0 0 25px rgba(255,215,0,.25);
+}
+
+.mission-number{
+
+    display:flex;
+
+    align-items:center;
+    justify-content:center;
+
+    width:65px;
+    height:65px;
+
+    margin:0 auto 20px;
+
+    border-radius:50%;
+
+    background:gold;
+
+    color:#001f8b;
+
+    font-size:28px;
+
+    font-weight:bold;
+}
+
+.mission-card h3{
+
+    color:gold;
+
+    font-family:Georgia,serif;
+
+    font-size:27px;
+
+    margin-bottom:20px;
+}
+
+.mission-card p{
+
+    color:white;
+
+    font-size:18px;
+
+    line-height:1.8;
+
+    margin-bottom:20px;
+}
+
+.mission-card h4{
+
+    color:#FFD700;
+
+    font-size:16px;
+
+    font-style:italic;
+}
+/* ==========================================
+   MINISTRY FOCUS
+========================================== */
+
+#MinistryFocus{
+    min-height:100vh;
+
+    background:
+        radial-gradient(
+            circle at 50% 0%,
+            rgba(255,215,0,.18),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #001f8b,
+            #07154f 55%,
+            #4d3500
+        );
+
+    padding:160px 20px 110px;
+
+    text-align:center;
+
+    position:relative;
+
+    overflow:hidden;
+}
+
+
+/* ==========================================
+   DECORATIVE CURVES
+========================================== */
+
+#MinistryFocus::before{
+
+    content:"";
+
+    position:absolute;
+
+    width:500px;
+    height:500px;
+
+    border:2px solid rgba(255,215,0,.12);
+
+    border-radius:50%;
+
+    top:-300px;
+    left:-180px;
+}
+
+#MinistryFocus::after{
+
+    content:"";
+
+    position:absolute;
+
+    width:450px;
+    height:450px;
+
+    border:2px solid rgba(255,215,0,.10);
+
+    border-radius:50%;
+
+    right:-180px;
+    bottom:-280px;
+}
+
+
+/* ==========================================
+   TITLE
+========================================== */
+
+#MinistryFocus h2{
+
+    position:relative;
+
+    z-index:2;
+
+    color:gold;
+
+    font-family:Georgia,serif;
+
+    font-size:48px;
+
+    margin-bottom:20px;
+
+    animation:glow 6s infinite;
+}
+
+#MinistryFocus h2::after{
+
+    content:"";
+
+    display:block;
+
+    width:100px;
+
+    height:4px;
+
+    margin:18px auto 0;
+
+    background:gold;
+
+    border-radius:20px;
+
+    box-shadow:0 0 15px gold;
+}
+
+
+/* ==========================================
+   INTRODUCTION
+========================================== */
+
+.ministry-intro{
+
+    position:relative;
+
+    z-index:2;
+
+    max-width:750px;
+
+    margin:0 auto 70px;
+
+    color:rgba(255,255,255,.9);
+
+    font-size:19px;
+
+    line-height:1.8;
+}
+
+
+/* ==========================================
+   FOCUS CONTAINER
+========================================== */
+
+.focus-line{
+
+    max-width:1200px;
+
+    margin:auto;
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(3,1fr);
+
+    gap:35px;
+
+    position:relative;
+
+    z-index:2;
+}
+
+
+/* ==========================================
+   REMOVE OLD CONNECTING LINE
+========================================== */
+
+.focus-line::before{
+    display:none;
+}
+
+
+/* ==========================================
+   FOCUS CARDS
+========================================== */
+
+.focus-card{
+
+    min-height:370px;
+
+    padding:45px 30px 40px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    justify-content:flex-start;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.13),
+            rgba(255,255,255,.04)
+        );
+
+    border:2px solid rgba(255,215,0,.35);
+
+    box-shadow:
+        0 15px 40px rgba(0,0,0,.25);
+
+    backdrop-filter:blur(8px);
+
+    transition:.4s;
+
+    position:relative;
+
+    overflow:hidden;
+}
+
+
+/* ==========================================
+   UNIQUE CARD SHAPES
+========================================== */
+
+.focus-card:nth-child(1){
+
+    border-radius:
+        60px 15px 15px 15px;
+}
+
+.focus-card:nth-child(2){
+
+    border-radius:
+        15px 60px 15px 15px;
+}
+
+.focus-card:nth-child(3){
+
+    border-radius:
+        15px 15px 60px 15px;
+}
+
+
+/* ==========================================
+   CARD DECORATION
+========================================== */
+
+.focus-card::before{
+
+    content:"";
+
+    position:absolute;
+
+    width:150px;
+    height:150px;
+
+    border:1px solid rgba(255,215,0,.15);
+
+    border-radius:50%;
+
+    top:-75px;
+    right:-75px;
+}
+
+
+/* ==========================================
+   HOVER
+========================================== */
+
+.focus-card:hover{
+
+    transform:translateY(-15px);
+
+    border-color:gold;
+
+    box-shadow:
+        0 20px 45px rgba(0,0,0,.35),
+        0 0 30px rgba(255,215,0,.25);
+}
+
+
+/* ==========================================
+   ICON CIRCLE
+========================================== */
+
+.focus-circle{
+
+    width:110px;
+    height:110px;
+
+    margin-bottom:28px;
+
+    border-radius:50%;
+
+    background:
+        radial-gradient(
+            circle,
+            #0026a3,
+            #00145c
+        );
+
+    border:3px solid gold;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    box-shadow:
+        0 0 20px rgba(255,215,0,.5);
+
+    transition:.4s;
+
+    position:relative;
+
+    z-index:2;
+}
+
+.focus-circle i{
+
+    color:gold;
+
+    font-size:43px;
+
+    transition:.4s;
+}
+
+
+/* ==========================================
+   ICON HOVER
+========================================== */
+
+.focus-card:hover .focus-circle{
+
+    transform:
+        scale(1.12)
+        rotate(5deg);
+
+    background:gold;
+
+    box-shadow:
+        0 0 30px gold;
+}
+
+.focus-card:hover .focus-circle i{
+
+    color:#001f8b;
+
+    transform:scale(1.1);
+}
+
+
+/* ==========================================
+   CARD TITLES
+========================================== */
+
+.focus-card h3{
+
+    color:gold !important;
+
+    font-family:Georgia,serif;
+
+    font-size:25px;
+
+    line-height:1.4;
+
+    margin-bottom:18px;
+
+    max-width:280px;
+
+    position:relative;
+
+    z-index:2;
+}
+
+
+/* ==========================================
+   GOLD TITLE LINE
+========================================== */
+
+.focus-card h3::after{
+
+    content:"";
+
+    display:block;
+
+    width:45px;
+
+    height:3px;
+
+    margin:14px auto 0;
+
+    background:gold;
+
+    border-radius:10px;
+}
+
+
+/* ==========================================
+   CARD TEXT
+========================================== */
+
+.focus-card p{
+
+    color:white;
+
+    font-size:17px;
+
+    line-height:1.8;
+
+    max-width:300px;
+
+    margin:auto;
+
+    position:relative;
+
+    z-index:2;
+}
+
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media(max-width:768px){
+
+    #MinistryFocus{
+
+        padding:
+            135px
+            15px
+            80px;
+    }
+
+    #MinistryFocus h2{
+
+        font-size:34px;
+    }
+
+    .ministry-intro{
+
+        font-size:16px;
+
+        margin-bottom:50px;
+    }
+
+    .focus-line{
+
+        grid-template-columns:1fr;
+
+        max-width:370px;
+
+        gap:25px;
+    }
+
+    .focus-card{
+
+        min-height:330px;
+
+        padding:38px 25px;
+    }
+
+    .focus-card:nth-child(1),
+    .focus-card:nth-child(2),
+    .focus-card:nth-child(3){
+
+        border-radius:
+            40px 12px 40px 12px;
+    }
+
+    .focus-circle{
+
+        width:90px;
+        height:90px;
+    }
+
+    .focus-circle i{
+
+        font-size:35px;
+    }
+
+    .focus-card h3{
+
+        font-size:22px;
+    }
+
+    .focus-card p{
+
+        font-size:16px;
+    }
+
+}
+
+/* =========================================================
+   COVENANT
+========================================================= */
+
+.covenant-section{
+
+    min-height:100vh;
+
+    padding:160px 20px 100px;
+
+    background:
+        radial-gradient(
+            circle at top,
+            rgba(255,215,0,.12),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #001f8b,
+            #07154f 55%,
+            #4d3500
+        );
+
+    text-align:center;
+
+    position:relative;
+
+    overflow:hidden;
+}
+
+.covenant-section::before{
+
+    content:"";
+
+    position:absolute;
+
+    width:600px;
+    height:600px;
+
+    border:2px solid rgba(255,215,0,.1);
+
+    border-radius:50%;
+
+    top:-350px;
+    left:-200px;
+}
+
+.covenant-section::after{
+
+    content:"";
+
+    position:absolute;
+
+    width:500px;
+    height:500px;
+
+    border:2px solid rgba(255,215,0,.08);
+
+    border-radius:50%;
+
+    bottom:-300px;
+    right:-180px;
+}
+
+.covenant-section h1{
+
+    color:gold;
+
+    font-family:Georgia,serif;
+
+    font-size:45px;
+
+    margin-bottom:15px;
+
+    animation:glow 6s infinite;
+
+    position:relative;
+
+    z-index:2;
+}
+
+.covenant-intro{
+
+    color:white;
+
+    font-size:19px;
+
+    margin-bottom:50px;
+
+    position:relative;
+
+    z-index:2;
+}
+
+.covenant-box{
+
+    max-width:1000px;
+
+    margin:auto;
+
+    padding:55px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.1),
+            rgba(255,255,255,.035)
+        );
+
+    border:
+
+        2px solid
+        rgba(255,215,0,.45);
+
+    border-radius:45px 15px 45px 15px;
+
+    box-shadow:
+        0 20px 60px rgba(0,0,0,.3);
+
+    position:relative;
+
+    z-index:2;
+}
+
+.covenant-icon{
+
+    width:80px;
+    height:80px;
+
+    margin:0 auto 25px;
+
+    border:2px solid gold;
+
+    border-radius:50%;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:rgba(255,215,0,.1);
+}
+
+.covenant-icon i{
+
+    color:gold;
+
+    font-size:34px;
+}
+
+.covenant-box h2{
+
+    color:gold;
+
+    font-family:Georgia,serif;
+
+    font-size:30px;
+
+    margin-bottom:35px;
+}
+
+.covenant-scripture{
+
+    max-width:850px;
+
+    margin:auto;
+
+    padding:30px;
+
+    border-left:4px solid gold;
+
+    border-right:4px solid gold;
+
+    background:rgba(0,0,0,.15);
+
+    border-radius:20px;
+}
+
+.covenant-scripture p{
+
+    color:white;
+
+    font-family:Georgia,serif;
+
+    font-size:20px;
+
+    line-height:1.9;
+
+    margin-bottom:25px;
+
+    font-style:italic;
+}
+
+.covenant-scripture p:last-child{
+
+    margin-bottom:0;
+}
+
+.covenant-message{
+
+    margin-top:40px;
+
+    padding:30px;
+
+    border-top:1px solid rgba(255,215,0,.4);
+}
+
+.covenant-message p{
+
+    color:white;
+
+    font-size:18px;
+
+    line-height:1.8;
+}
+/* =========================================================
+   STATEMENT OF FAITH
+========================================================= */
+
+.faith-section{
+
+    min-height:100vh;
+
+    padding:160px 20px 100px;
+
+    background:
+        radial-gradient(
+            circle at top left,
+            rgba(255,215,0,.18),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #001f8b,
+            #07154f 55%,
+            #4d3500
+        );
+
+    position:relative;
+
+    overflow:hidden;
+}
+
+
+/* Decorative circles */
+
+.faith-section::before{
+
+    content:"";
+
+    position:absolute;
+
+    width:500px;
+    height:500px;
+
+    border:2px solid rgba(255,215,0,.15);
+
+    border-radius:50%;
+
+    top:-250px;
+    left:-180px;
+}
+
+.faith-section::after{
+
+    content:"";
+
+    position:absolute;
+
+    width:450px;
+    height:450px;
+
+    border:2px solid rgba(255,215,0,.12);
+
+    border-radius:50%;
+
+    bottom:-250px;
+    right:-180px;
+}
+
+
+/* =========================================================
+   FAITH HEADER
+========================================================= */
+
+.faith-header{
+
+    text-align:center;
+
+    max-width:850px;
+
+    margin:0 auto 70px;
+
+    position:relative;
+
+    z-index:2;
+}
+
+.faith-icon{
+
+    width:80px;
+    height:80px;
+
+    margin:0 auto 25px;
+
+    display:flex;
+
+    align-items:center;
+    justify-content:center;
+
+    border-radius:50%;
+
+    background:rgba(255,215,0,.12);
+
+    border:2px solid gold;
+
+    box-shadow:
+        0 0 20px rgba(255,215,0,.35);
+}
+
+.faith-icon i{
+
+    color:gold;
+
+    font-size:34px;
+}
+
+.faith-header h1{
+
+    color:white;
+
+    font-family:Georgia,serif;
+
+    font-size:48px;
+
+    letter-spacing:2px;
+
+    margin-bottom:20px;
+}
+
+.faith-header h1::after{
+
+    content:"";
+
+    display:block;
+
+    width:100px;
+
+    height:3px;
+
+    background:gold;
+
+    margin:18px auto 0;
+
+    border-radius:20px;
+}
+
+.faith-header p{
+
+    color:rgba(255,255,255,.8);
+
+    font-size:19px;
+
+    line-height:1.7;
+
+    margin-top:25px;
+}
+
+
+/* =========================================================
+   FAITH LIST
+========================================================= */
+
+.faith-list{
+
+    max-width:1100px;
+
+    margin:auto;
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(2,1fr);
+
+    gap:25px;
+
+    position:relative;
+
+    z-index:2;
+}
+
+
+/* =========================================================
+   FAITH CARD
+========================================================= */
+
+.faith-item{
+
+    position:relative;
+
+    display:flex;
+
+    align-items:flex-start;
+
+    gap:22px;
+
+    padding:30px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.12),
+            rgba(255,255,255,.04)
+        );
+
+    border:
+        1px solid
+        rgba(255,215,0,.35);
+
+    border-radius:
+        28px 10px 28px 10px;
+
+    backdrop-filter:blur(8px);
+
+    box-shadow:
+        0 10px 30px rgba(0,0,0,.18);
+
+    transition:
+        transform .4s ease,
+        border-color .4s ease,
+        box-shadow .4s ease;
+}
+
+.faith-item:hover{
+
+    transform:translateY(-8px);
+
+    border-color:gold;
+
+    box-shadow:
+        0 15px 35px rgba(0,0,0,.25),
+        0 0 25px rgba(255,215,0,.18);
+}
+
+
+/* =========================================================
+   FAITH NUMBER
+========================================================= */
+
+.faith-number{
+
+    min-width:58px;
+
+    height:58px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    border-radius:
+        18px 8px 18px 8px;
+
+    background:gold;
+
+    color:#001f8b;
+
+    font-size:18px;
+
+    font-weight:bold;
+
+    box-shadow:
+        0 5px 15px rgba(255,215,0,.25);
+}
+/* =========================================================
+   FAITH TEXT
+========================================================= */
+
+.faith-item h3{
+
+    color:gold;
+
+    font-family:Georgia,serif;
+
+    font-size:22px;
+
+    margin-bottom:10px;
+}
+
+.faith-item p{
+
+    color:white;
+
+    font-size:16px;
+
+    line-height:1.8;
+}
+
+
+/* Last faith card */
+
+.faith-item:last-child{
+
+    grid-column:1 / -1;
+
+    max-width:700px;
+
+    width:100%;
+
+    margin:auto;
+}
+
+
+/* =========================================================
+   BIBLE POPUP
+========================================================= */
+
+.popup{
+
+    display:none;
+
+    position:fixed;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:100%;
+
+    background:rgba(0,0,0,.8);
+
+    justify-content:center;
+
+    align-items:center;
+
+    z-index:9999;
+}
+
+.popup-content{
+
+    width:90%;
+
+    max-width:850px;
+
+    animation:popup .35s ease;
+}
+
+@keyframes popup{
+
+    from{
+
+        transform:scale(.8);
+
+        opacity:0;
+    }
+
+    to{
+
+        transform:scale(1);
+
+        opacity:1;
+    }
+}
+
+.close{
+
+    position:absolute;
+
+    right:20px;
+    top:10px;
+
+    font-size:38px;
+
+    color:#7a5a00;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+.close:hover{
+
+    color:red;
+
+    transform:scale(1.2);
+}
+
+
+/* =========================================================
+   BIBLE DESIGN
+========================================================= */
+
+.bible-book{
+
+    background:
+        linear-gradient(
+            to bottom,
+            #fdf8e8,
+            #efe4b0
+        );
+
+    border:6px solid gold;
+
+    border-radius:25px;
+
+    overflow:hidden;
+
+    box-shadow:
+        0 0 35px rgba(255,215,0,.55);
+
+    position:relative;
+}
+
+.bible-page{
+
+    background:#fffdf4;
+
+    padding:50px;
+
+    border-left:15px solid #d4af37;
+
+    border-right:15px solid #d4af37;
+
+    min-height:350px;
+
+    text-align:center;
+
+    font-family:Georgia,serif;
+}
+
+#verseTitle{
+
+    color:#7a5a00;
+
+    font-size:38px;
+
+    margin-bottom:30px;
+
+    text-shadow:none;
+
+    animation:none;
+}
+
+#verseText{
+
+    color:#3d2b1f;
+
+    font-size:24px;
+
+    line-height:2;
+}
+=========================================================
+   GLOW ANIMATION
+========================================================= */
+
+@keyframes glow{
+
+    0%,100%{
+
+        text-shadow:
+            0 0 8px gold,
+            0 0 18px gold,
+            0 0 35px orange;
+    }
+
+    50%{
+
+        text-shadow:
+            0 0 3px rgba(255,215,0,.3);
+    }
+}
+
+
+/* =========================================================
+   MOBILE NAVIGATION
+========================================================= */
+
+@media(max-width:768px){
+
+    nav{
+
+        padding:12px 18px;
+
+        flex-wrap:wrap;
+
+        min-height:75px;
+    }
+
+    .logo img{
+
+        height:52px;
+    }
+
+    .menu-toggle{
+
+        display:block;
+    }
+
+    .nav-links{
+
+        display:flex;
+
+        max-height:0;
+
+        overflow:hidden;
+
+        flex-direction:column;
+
+        align-items:stretch;
+
+        width:100%;
+
+        margin-top:12px;
+
+        background:#00145c;
+
+        gap:0;
+
+        transition:max-height .4s ease;
+    }
+
+    .nav-links.show{
+
+        max-height:600px;
+
+        overflow:visible;
+    }
+
+    .nav-links > a,
+    .dropbtn{
+
+        display:block;
+
+        width:100%;
+
+        padding:15px;
+
+        text-align:center;
+
+        border-top:
+            1px solid
+            rgba(255,255,255,.12);
+    }
+
+   /* =================================================
+   MOBILE DROPDOWN
+================================================= */
+
+.dropdown {
+    position: relative;
+}
+
+
+/* Hide submenu by default */
+
+.dropdown-content {
+    display: none;
+    position: static;
+    width: 100%;
+    background: #071a63;
+    box-shadow: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+
+/* Show submenu when .show is added */
+
+.dropdown.show .dropdown-content {
+    display: block;
+}
+
+
+/* Submenu links */
+
+.dropdown-content a {
+    display: block;
+    padding: 18px 20px;
+    color: white;
+    text-decoration: none;
+    font-size: 17px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+
+.dropdown-content a:hover {
+    background: #102b8a;
+    color: #ffd700;
+}
+
+
+/* Arrow */
+
+.dropbtn span {
+    display: inline-block;
+    transition: transform 0.3s ease;
+}
+
+
+.dropdown.show .dropbtn span {
+    transform: rotate(180deg);
+}
+
+
+    /* Hero */
+
+    .hero{
+
+        padding:
+            120px
+            18px
+            50px;
+    }
+
+    .hero h1{
+
+        font-size:34px;
+
+        line-height:1.25;
+    }
+
+    .hero p{
+
+        font-size:18px;
+
+        line-height:1.7;
+    }
+
+    .hero button{
+
+        width:220px;
+    }
+
+
+    /* About */
+
+    #About{
+
+        padding:
+            130px
+            15px
+            70px;
+    }
+
+    #About h2{
+
+        font-size:34px;
+    }
+
+    #About p{
+
+        font-size:18px;
+
+        padding:25px;
+    }
+
+
+    /* Purpose */
+
+    #Purpose{
+
+        padding:
+            130px
+            15px
+            70px;
+    }
+
+    #Purpose h2{
+
+        font-size:34px;
+    }
+
+    .purpose-box{
+
+        padding:30px 20px;
+
+        border-radius:
+            30px
+            12px
+            30px
+            12px;
+    }
+
+    .purpose-text{
+
+        font-size:22px;
+
+        line-height:1.7;
+    }
+
+    .scripture-card{
+
+        width:95%;
+
+        max-width:330px;
+    }
+
+
+    /* Mission */
+
+    #Mission{
+
+        padding:
+            130px
+            15px
+            70px;
+    }
+
+    #Mission h2{
+
+        font-size:34px;
+    }
+
+    .mission-container{
+
+        grid-template-columns:1fr;
+    }
+
+    .mission-card{
+
+        padding:25px;
+    }
+
+    .mission-card h3{
+
+        font-size:24px;
+    }
+
+
+    /* Ministry Focus */
+
+    #MinistryFocus{
+
+        padding:
+            130px
+            15px
+            70px;
+    }
+
+    #MinistryFocus h2{
+
+        font-size:34px;
+
+        margin-bottom:55px;
+    }
+
+    .focus-line{
+
+        display:flex;
+
+        flex-direction:column;
+
+        align-items:center;
+
+        gap:45px;
+
+        max-width:350px;
+    }
+
+    .focus-line::before{
+
+        width:4px;
+
+        height:
+            calc(100% - 100px);
+
+        left:50%;
+
+        right:auto;
+
+        top:50px;
+
+        transform:
+            translateX(-50%);
+    }
+
+    .focus-card{
+
+        width:100%;
+
+        max-width:320px;
+    }
+
+    .focus-card h3{
+
+        font-size:20px;
+    }
+
+
+    /* Covenant */
+
+    .covenant-section{
+
+        padding:
+            130px
+            15px
+            70px;
+    }
+
+    .covenant-section h1{
+
+        font-size:32px;
+
+        line-height:1.3;
+    }
+
+    .covenant-intro{
+
+        font-size:17px;
+
+        line-height:1.6;
+    }
+
+    .covenant-box{
+
+        padding:30px 20px;
+
+        border-radius:
+            30px
+            12px
+            30px
+            12px;
+    }
+
+    .covenant-box h2{
+
+        font-size:25px;
+    }
+
+    .covenant-scripture{
+
+        padding:20px 15px;
+    }
+
+    .covenant-scripture p{
+
+        font-size:17px;
+
+        line-height:1.8;
+    }
+
+    .covenant-message p{
+
+        font-size:16px;
+    }
+
+
+    /* Statement of Faith */
+
+    .faith-section{
+
+        padding:
+            130px
+            15px
+            70px;
+    }
+
+    .faith-header{
+
+        margin-bottom:50px;
+    }
+
+    .faith-header h1{
+
+        font-size:32px;
+
+        line-height:1.3;
+    }
+
+    .faith-header p{
+
+        font-size:16px;
+    }
+
+    .faith-list{
+
+        grid-template-columns:1fr;
+
+        gap:20px;
+    }
+
+    .faith-item{
+
+        padding:23px;
+
+        gap:15px;
+
+        border-radius:
+            22px
+            9px
+            22px
+            9px;
+    }
+
+    .faith-item h3{
+
+        font-size:20px;
+    }
+
+    .faith-item p{
+
+        font-size:15px;
+
+        line-height:1.7;
+    }
+
+    .faith-number{
+
+        min-width:48px;
+
+        height:48px;
+
+        font-size:15px;
+
+        border-radius:
+            14px
+            6px
+            14px
+            6px;
+    }
+
+    .faith-item:last-child{
+
+        grid-column:auto;
+    }
+
+
+    /* Bible popup */
+
+    .popup-content{
+
+        width:95%;
+    }
+
+    .bible-page{
+
+        padding:30px 20px;
+    }
+
+    #verseTitle{
+
+        font-size:28px;
+    }
+
+    #verseText{
+
+        font-size:18px;
+
+        line-height:1.8;
+    }
+
+}
+/* =========================================================
+   VERY SMALL PHONES
+========================================================= */
+
+@media(max-width:420px){
+
+    .hero h1{
+
+        font-size:29px;
+    }
+
+    .hero p{
+
+        font-size:16px;
+    }
+
+    .faith-item{
+
+        gap:12px;
+
+        padding:20px;
+    }
+
+    .faith-item h3{
+
+        font-size:18px;
+    }
+
+    .faith-item p{
+
+        font-size:14px;
+    }
+
+    .mission-card p{
+
+        font-size:16px;
+    }
+
+    .purpose-text{
+
+        font-size:20px;
+    }
+
+}
+/* =================================================
+   GOD'S PROMISE
+   BLUE & GOLD STYLE
+================================================= */
+
+.promise-section {
+    min-height: 100vh;
+    padding: 100px 20px 80px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #061a63 0%,
+            #082b8f 45%,
+            #061a63 100%
+        );
+
+    position: relative;
+    overflow: hidden;
+}
+
+
+/* Decorative golden glow */
+
+.promise-section::before {
+    content: "";
+
+    position: absolute;
+
+    width: 500px;
+    height: 500px;
+
+    top: -200px;
+    right: -180px;
+
+    background: radial-gradient(
+        circle,
+        rgba(255, 215, 0, 0.20),
+        transparent 70%
+    );
+
+    border-radius: 50%;
+}
+
+
+.promise-section::after {
+    content: "";
+
+    position: absolute;
+
+    width: 450px;
+    height: 450px;
+
+    bottom: -220px;
+    left: -180px;
+
+    background: radial-gradient(
+        circle,
+        rgba(255, 215, 0, 0.12),
+        transparent 70%
+    );
+
+    border-radius: 50%;
+}
+
+
+/* =================================================
+   MAIN PROMISE CONTAINER
+================================================= */
+
+.promise-container {
+
+    position: relative;
+
+    z-index: 2;
+
+    max-width: 1050px;
+
+    margin: auto;
+
+    padding: 55px 45px;
+
+    text-align: center;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,0.98),
+            rgba(247,249,255,0.98)
+        );
+
+    border: 3px solid #d4af37;
+
+    border-radius: 35px 12px 35px 12px;
+
+    box-shadow:
+        0 20px 60px rgba(0,0,0,0.35),
+        0 0 35px rgba(212,175,55,0.15);
+}
+
+
+/* =================================================
+   DOVE
+================================================= */
+
+.promise-symbol {
+
+    width: 85px;
+    height: 85px;
+
+    margin: 0 auto 20px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            145deg,
+            #092b91,
+            #06195e
+        );
+
+    border: 3px solid #d4af37;
+
+    color: #ffffff;
+
+    font-size: 38px;
+
+    box-shadow:
+        0 8px 25px rgba(0,0,0,0.25);
+}
+
+
+/* =================================================
+   TITLE
+================================================= */
+
+.promise-container h1 {
+
+    margin: 5px 0;
+
+    color: #082477;
+
+    font-size: clamp(36px, 6vw, 68px);
+
+    font-weight: 800;
+
+    letter-spacing: 3px;
+
+    text-transform: uppercase;
+}
+
+
+.promise-container h2 {
+
+    margin: 5px 0 25px;
+
+    color: #c69b24;
+
+    font-size: clamp(25px, 4vw, 42px);
+
+    letter-spacing: 5px;
+
+    text-transform: uppercase;
+}
+
+
+/* =================================================
+   GOLD DIVIDER
+================================================= */
+
+.promise-divider {
+
+    width: 190px;
+
+    height: 4px;
+
+    margin: 25px auto 35px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            #d4af37,
+            transparent
+        );
+
+    position: relative;
+}
+
+
+.promise-divider::after {
+
+    content: "✦";
+
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    transform: translate(-50%, -50%);
+
+    padding: 0 12px;
+
+    background: #f8f9ff;
+
+    color: #d4af37;
+
+    font-size: 20px;
+}
+
+
+/* =================================================
+   INTRO
+================================================= */
+
+.promise-scripture {
+
+    max-width: 800px;
+
+    margin: auto;
+}
+
+
+.promise-scripture p {
+
+    color: #222;
+
+    font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+    font-size: 20px;
+
+    line-height: 1.9;
+
+    font-style: italic;
+}
+
+
+/* =================================================
+   SCRIPTURE REFERENCES
+================================================= */
+
+.promise-references {
+
+    margin-top: 45px;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, 1fr);
+
+    gap: 20px;
+
+    text-align: left;
+}
+
+
+.promise-reference {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 20px 22px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ffffff,
+            #f4f6ff
+        );
+
+    border: 2px solid #d4af37;
+
+    border-radius: 18px 5px 18px 5px;
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        background 0.3s ease;
+}
+
+
+.promise-reference:hover {
+
+    transform: translateY(-6px);
+
+    background: #ffffff;
+
+    box-shadow:
+        0 12px 28px rgba(0,0,0,0.18);
+}
+
+
+.promise-reference i {
+
+    color: #c69b24;
+
+    font-size: 24px;
+
+    min-width: 28px;
+
+    text-align: center;
+}
+
+
+.promise-reference span {
+
+    color: #082477;
+
+    font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+    font-size: 18px;
+
+    font-weight: 700;
+
+    letter-spacing: 1px;
+}
+
+
+/* =================================================
+   GOD'S PROMISE MESSAGE
+================================================= */
+
+.promise-message {
+
+    position: relative;
+
+    margin-top: 50px;
+
+    padding: 35px 45px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #071c6b,
+            #0b36a5
+        );
+
+    color: white;
+
+    border-radius: 30px 8px 30px 8px;
+
+    border: 2px solid #d4af37;
+
+    box-shadow:
+        0 15px 35px rgba(0,0,0,0.25);
+}
+
+
+.promise-message p {
+
+    margin: 10px auto;
+
+    max-width: 780px;
+
+    font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+    font-size: 19px;
+
+    line-height: 1.8;
+
+    font-style: italic;
+}
+
+
+.promise-message > i {
+
+    color: #ffd700;
+
+    font-size: 24px;
+}
+
+
+/* =================================================
+   MOBILE
+================================================= */
+
+@media (max-width: 700px) {
+
+    .promise-section {
+
+        padding: 55px 14px 50px;
+
+    }
+
+
+    .promise-container {
+
+        padding: 35px 18px;
+
+        border-radius:
+            28px 10px
+            28px 10px;
+
+    }
+
+
+    .promise-symbol {
+
+        width: 70px;
+        height: 70px;
+
+        font-size: 30px;
+
+    }
+
+
+    .promise-container h1 {
+
+        font-size: 34px;
+
+        letter-spacing: 2px;
+
+        line-height: 1.15;
+
+    }
+
+
+    .promise-container h2 {
+
+        font-size: 27px;
+
+        letter-spacing: 3px;
+
+    }
+
+
+    .promise-scripture p {
+
+        font-size: 17px;
+
+        line-height: 1.7;
+
+    }
+
+
+    .promise-references {
+
+        grid-template-columns: 1fr;
+
+        gap: 14px;
+
+        margin-top: 30px;
+
+    }
+
+
+    .promise-reference {
+
+        padding: 17px;
+
+    }
+
+
+    .promise-reference span {
+
+        font-size: 16px;
+
+    }
+
+
+    .promise-message {
+
+        padding: 28px 20px;
+
+        margin-top: 35px;
+
+    }
+
+
+    .promise-message p {
+
+        font-size: 16px;
+
+        line-height: 1.7;
+
+    }
+
+}
+/* ==========================================
+   GOD'S MESSAGE
+========================================== */
+
+.message-section {
+    min-height: 100vh;
+    padding: 120px 20px 80px;
+    background: linear-gradient(135deg, #001f8b, #061a63, #4d3500);
+    color: white;
+    text-align: center;
+}
+
+.message-heading h1 {
+    color: gold;
+    font-size: 48px;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+}
+
+.message-heading p {
+    color: white;
+    letter-spacing: 6px;
+    font-weight: bold;
+}
+
+.message-heading i {
+    color: gold;
+    font-size: 35px;
+    margin: 15px 0;
+}
+
+.message-line {
+    display: inline-block;
+    width: 70px;
+    height: 2px;
+    background: gold;
+    margin: 0 15px;
+    vertical-align: middle;
+}
+
+.message-content {
+    max-width: 900px;
+    margin: 60px auto 0;
+    padding: 50px;
+    background: rgba(0, 20, 80, 0.85);
+    border: 2px solid gold;
+    border-radius: 45px 10px 45px 10px;
+    box-shadow: 0 15px 45px rgba(0,0,0,.35);
+}
+
+.message-symbol {
+    width: 80px;
+    height: 80px;
+    margin: -90px auto 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #061a63;
+    border: 2px solid gold;
+}
+
+.message-symbol i {
+    color: gold;
+    font-size: 32px;
+}
+
+.message-scripture {
+    padding: 25px;
+    border-left: 3px solid gold;
+    border-right: 3px solid gold;
+}
+
+.scripture-label {
+    color: gold;
+    font-size: 13px;
+    letter-spacing: 4px;
+    font-weight: bold;
+}
+
+.message-scripture p {
+    margin: 20px auto;
+    max-width: 700px;
+    font-family: Georgia, serif;
+    font-size: 22px;
+    line-height: 1.8;
+    font-style: italic;
+}
+
+.message-scripture strong {
+    color: gold;
+    letter-spacing: 2px;
+}
+
+.message-divider {
+    margin: 30px 0;
+    color: gold;
+    font-size: 25px;
+}
+
+.message-body h2 {
+    color: gold;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+}
+
+.message-body p {
+    max-width: 700px;
+    margin: 15px auto;
+    font-size: 18px;
+    line-height: 1.8;
+    color: #eef2ff;
+}
+
+.message-references {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.message-references span {
+    padding: 10px 18px;
+    border: 1px solid gold;
+    border-radius: 30px;
+    color: gold;
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+
+    .message-section {
+        padding: 100px 15px 60px;
+    }
+
+    .message-heading h1 {
+        font-size: 32px;
+        letter-spacing: 2px;
+    }
+
+    .message-line {
+        width: 35px;
+        margin: 0 7px;
+    }
+
+    .message-content {
+        padding: 40px 18px 30px;
+    }
+
+    .message-scripture p {
+        font-size: 18px;
+    }
+
+    .message-body p {
+        font-size: 16px;
+    }
+
+    .message-references {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+/* ==========================================
+   SERMONS PAGE
+========================================== */
+
+.sermons-section {
+    min-height: 100vh;
+    padding: 120px 20px 80px;
+    background: linear-gradient(135deg, #001b70, #062b9c, #00134d);
+    color: white;
+    text-align: center;
+}
+
+.sermons-header i {
+    font-size: 45px;
+    color: gold;
+    margin-bottom: 15px;
+}
+
+.sermons-header h1 {
+    margin: 0;
+    color: gold;
+    font-size: 48px;
+    letter-spacing: 5px;
+}
+
+.sermons-header p {
+    margin-top: 12px;
+    letter-spacing: 4px;
+    font-weight: bold;
+}
+
+.sermons-intro {
+    max-width: 750px;
+    margin: 55px auto 45px;
+}
+
+.sermons-intro h2 {
+    color: gold;
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.sermons-intro p {
+    line-height: 1.8;
+    font-size: 17px;
+}
+
+.sermons-grid {
+    max-width: 1100px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+}
+
+.sermon-card {
+    position: relative;
+    padding: 35px 25px;
+    background: linear-gradient(145deg, #ffffff, #edf3ff);
+    color: #071b5c;
+    border: 2px solid gold;
+    border-radius: 35px 10px 35px 10px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.3);
+    transition: .3s ease;
+}
+
+.sermon-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 40px rgba(0,0,0,.4);
+}
+
+.sermon-icon {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #062b9c;
+    border: 3px solid gold;
+}
+
+.sermon-icon i {
+    color: gold;
+    font-size: 30px;
+}
+
+.sermon-category {
+    display: inline-block;
+    color: #a47700;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.sermon-card h3 {
+    color: #062b9c;
+    font-size: 23px;
+    margin: 8px 0;
+}
+
+.sermon-scripture {
+    color: #a47700;
+    font-weight: bold;
+    font-family: Georgia, serif;
+}
+
+.sermon-card > p:not(.sermon-scripture) {
+    line-height: 1.7;
+    font-size: 15px;
+}
+
+.sermon-info {
+    margin: 20px 0;
+    color: #555;
+    font-size: 14px;
+}
+
+.sermon-button {
+    display: inline-block;
+    padding: 12px 22px;
+    background: #062b9c;
+    color: white;
+    border: 2px solid gold;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: .3s ease;
+}
+
+.sermon-button i {
+    margin-left: 8px;
+    color: gold;
+}
+
+.sermon-button:hover {
+    background: gold;
+    color: #062b9c;
+}
+
+@media (max-width: 850px) {
+
+    .sermons-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .sermons-section {
+        padding: 100px 15px 60px;
+    }
+
+    .sermons-header h1 {
+        font-size: 34px;
+        letter-spacing: 3px;
+    }
+
+    .sermons-header p {
+        font-size: 12px;
+        letter-spacing: 2px;
+    }
+
+    .sermons-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sermons-intro h2 {
+        font-size: 24px;
+    }
+
+    .sermon-card {
+        padding: 30px 20px;
+    }
+
+}
+/* ==========================================
+   EVENTS SECTION
+========================================== */
+
+.events-section {
+    padding: 90px 20px;
+    background: linear-gradient(135deg, #001f7a, #062b9c, #00154f);
+    color: white;
+}
+
+.events-heading {
+    text-align: center;
+    max-width: 750px;
+    margin: 0 auto 55px;
+}
+
+.events-heading i {
+    color: gold;
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.events-heading h2 {
+    color: gold;
+    font-size: 42px;
+    letter-spacing: 4px;
+    margin: 0 0 15px;
+}
+
+.events-heading p {
+    line-height: 1.8;
+    font-size: 17px;
+}
+
+.events-grid {
+    max-width: 1100px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.event-card {
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.97);
+    color: #071b5c;
+    border: 2px solid gold;
+    border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .3);
+    transition: .3s ease;
+}
+
+.event-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .4);
+}
+
+.event-date {
+    min-width: 85px;
+    padding: 20px 10px;
+    background: #062b9c;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-right: 3px solid gold;
+}
+
+.event-day {
+    color: gold;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.event-month {
+    margin-top: 7px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.event-details {
+    padding: 25px 20px;
+    text-align: left;
+    flex: 1;
+}
+
+.event-category {
+    color: #a47700;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.event-details h3 {
+    color: #062b9c;
+    font-size: 21px;
+    margin: 8px 0 12px;
+}
+
+.event-details p {
+    color: #444;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.event-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #555;
+    font-size: 13px;
+}
+
+.event-info i {
+    color: #a47700;
+    margin-right: 6px;
+}
+
+
+/* ===============================
+   EVENTS MOBILE
+================================ */
+
+@media (max-width: 900px) {
+
+    .events-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+}
+
+
+@media (max-width: 650px) {
+
+    .events-section {
+        padding: 70px 15px;
+    }
+
+    .events-heading h2 {
+        font-size: 32px;
+        letter-spacing: 2px;
+    }
+
+    .events-heading p {
+        font-size: 15px;
+    }
+
+    .events-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .event-card {
+        max-width: 500px;
+        margin: auto;
+    }
+
+}
+/* ==========================================
+   CONTACT SECTION
+========================================== */
+
+.contact-section {
+    padding: 90px 20px;
+    background: linear-gradient(135deg, #00154f, #062b9c, #001f7a);
+    color: white;
+    text-align: center;
+}
+
+.contact-heading {
+    max-width: 700px;
+    margin: 0 auto 50px;
+}
+
+.contact-heading i {
+    color: gold;
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.contact-heading h2 {
+    color: gold;
+    font-size: 42px;
+    letter-spacing: 4px;
+    margin: 0 0 15px;
+}
+
+.contact-heading p {
+    line-height: 1.8;
+    font-size: 17px;
+}
+
+.contact-content {
+    max-width: 900px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+}
+
+.contact-card {
+    padding: 35px 25px;
+    background: rgba(255, 255, 255, 0.97);
+    color: #071b5c;
+    border: 2px solid gold;
+    border-radius: 35px 12px 35px 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .3);
+    transition: .3s ease;
+}
+
+.contact-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .4);
+}
+
+.contact-icon {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #062b9c;
+    border: 3px solid gold;
+    border-radius: 50%;
+}
+
+.contact-icon i {
+    color: gold;
+    font-size: 32px;
+}
+
+.contact-card h3 {
+    color: #062b9c;
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+.contact-card p {
+    font-size: 18px;
+    line-height: 1.7;
+    margin-bottom: 8px;
+}
+
+.contact-card span {
+    display: block;
+    color: #a47700;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 22px;
+}
+
+.contact-button {
+    display: inline-block;
+    padding: 12px 24px;
+    background: #062b9c;
+    color: white;
+    border: 2px solid gold;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: .3s ease;
+}
+
+.contact-button i {
+    color: gold;
+    margin-right: 7px;
+}
+
+.contact-button:hover {
+    background: gold;
+    color: #062b9c;
+}
+
+
+/* ===============================
+   CONTACT MOBILE
+================================ */
+
+@media (max-width: 650px) {
+
+    .contact-section {
+        padding: 70px 15px;
+    }
+
+    .contact-heading h2 {
+        font-size: 32px;
+        letter-spacing: 2px;
+    }
+
+    .contact-heading p {
+        font-size: 15px;
+    }
+
+    .contact-content {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-card {
+        padding: 30px 20px;
+    }
+
+}
+/* ==========================================
+   FOOTER
+========================================== */
+
+.site-footer {
+    background: #000d35;
+    color: white;
+    border-top: 2px solid gold;
+    padding-top: 55px;
+}
+
+.footer-content {
+    max-width: 1100px;
+    margin: auto;
+    padding: 0 25px 45px;
+
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.5fr;
+    gap: 50px;
+}
+
+
+/* ================= FOOTER LOGO ================= */
+
+.footer-logo {
+    text-align: left;
+}
+
+.footer-logo img {
+    width: 75px;
+    height: 75px;
+    object-fit: contain;
+    margin-bottom: 15px;
+}
+
+.footer-logo h3 {
+    color: gold;
+    font-size: 20px;
+    margin: 0 0 12px;
+}
+
+.footer-logo p {
+    color: #dce5ff;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+
+/* ================= FOOTER LINKS ================= */
+
+.footer-links,
+.footer-contact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.footer-links h4,
+.footer-contact h4 {
+    color: gold;
+    font-size: 17px;
+    letter-spacing: 1px;
+    margin: 0 0 20px;
+}
+
+.footer-links a,
+.footer-contact a {
+    color: #dce5ff;
+    text-decoration: none;
+    margin-bottom: 12px;
+    font-size: 14px;
+    transition: .3s ease;
+}
+
+.footer-links a:hover,
+.footer-contact a:hover {
+    color: gold;
+    padding-left: 5px;
+}
+
+.footer-contact i {
+    color: gold;
+    width: 22px;
+    margin-right: 6px;
+}
+
+
+/* ================= FOOTER BOTTOM ================= */
+
+.footer-bottom {
+    border-top: 1px solid rgba(255, 215, 0, .35);
+    text-align: center;
+    padding: 20px 15px;
+}
+
+.footer-bottom p {
+    margin: 0;
+    color: #bfc9e8;
+    font-size: 13px;
+}
+
+
+/* ================= MOBILE ================= */
+
+@media (max-width: 750px) {
+
+    .footer-content {
+        grid-template-columns: 1fr;
+        gap: 35px;
+        text-align: center;
+    }
+
+    .footer-logo,
+    .footer-links,
+    .footer-contact {
+        align-items: center;
+        text-align: center;
+    }
+
+    .footer-logo img {
+        width: 70px;
+        height: 70px;
+    }
+
+}
+/* ================= SCROLL TO TOP ================= */
+
+#scrollTopBtn {
+    position: fixed;
+    right: 20px;
+    bottom: 25px;
+
+    width: 50px;
+    height: 50px;
+
+    background: #062b9c;
+    color: gold;
+
+    border: 2px solid gold;
+    border-radius: 50%;
+
+    font-size: 25px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    z-index: 99999;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+}
+
+#scrollTopBtn.show {
+    display: flex;
+}
+
+#scrollTopBtn:hover {
+    background: gold;
+    color: #062b9c;
+}
+/* ==========================================
+   KSGC WEBSITE ANIMATIONS
+========================================== */
+
+/* ---------- PAGE LOAD ---------- */
+
+body {
+    animation: pageFadeIn 0.8s ease;
+}
+
+@keyframes pageFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+/* ---------- HEADINGS ---------- */
+
+h1,
+h2 {
+    animation: headingReveal 0.9s ease both;
+}
+
+@keyframes headingReveal {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ---------- GENERAL TEXT ---------- */
+
+section p {
+    animation: textReveal 1s ease both;
+}
+
+@keyframes textReveal {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ---------- CARDS ---------- */
+
+.event-card,
+.sermon-card,
+.contact-card,
+.covenant-box {
+    animation: cardReveal 0.8s ease both;
+}
+
+@keyframes cardReveal {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ---------- CARD HOVER ---------- */
+
+.event-card:hover,
+.sermon-card:hover,
+.contact-card:hover {
+    transform: translateY(-8px);
+    transition: transform 0.35s ease,
+                box-shadow 0.35s ease;
+}
+
+
+/* ---------- BUTTONS ---------- */
+
+button,
+.sermon-button,
+.contact-button {
+    transition: all 0.3s ease;
+}
+
+button:hover,
+.sermon-button:hover,
+.contact-button:hover {
+    transform: translateY(-3px);
+}
+
+
+/* ---------- ICONS ---------- */
+
+.contact-icon i,
+.sermon-icon i,
+.events-heading i,
+.contact-heading i,
+.sermons-header i {
+    transition: transform 0.4s ease;
+}
+
+.contact-card:hover .contact-icon i,
+.sermon-card:hover .sermon-icon i {
+    transform: scale(1.15) rotate(5deg);
+}
+
+
+/* ---------- LOGO ---------- */
+
+.logo img {
+    transition: transform 0.4s ease;
+}
+
+.logo:hover img {
+    transform: scale(1.08);
+}
+
+
+/* ---------- NAVIGATION LINKS ---------- */
+
+.nav-links > a {
+    transition: color 0.3s ease,
+                transform 0.3s ease;
+}
+
+.nav-links > a:hover {
+    transform: translateY(-2px);
+}
+
+
+/* ---------- GOLD SHIMMER ---------- */
+
+.sermons-header i,
+.events-heading i,
+.contact-heading i {
+    animation: gentleGlow 2.5s ease-in-out infinite;
+}
+
+@keyframes gentleGlow {
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.7;
+        transform: scale(1.08);
+    }
+}
+
+
+/* ---------- SCROLL BUTTON ---------- */
+
+#scrollTopBtn {
+    transition:
+        transform 0.3s ease,
+        background 0.3s ease,
+        color 0.3s ease;
+}
+
+#scrollTopBtn:hover {
+    transform: translateY(-5px) scale(1.05);
+}
+
+
+/* ---------- FOOTER ---------- */
+
+.site-footer {
+    animation: footerReveal 1s ease both;
+}
+
+@keyframes footerReveal {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+/* ---------- MOBILE ---------- */
+
+@media (max-width: 600px) {
+
+    .event-card:hover,
+    .sermon-card:hover,
+    .contact-card:hover {
+        transform: translateY(-4px);
+    }
+
+}
+
+
+/* ---------- ACCESSIBILITY ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+}
+/* ==========================================
+   SCROLL REVEAL ANIMATION
+========================================== */
+
+.scroll-animate {
+    opacity: 0;
+    transform: translateY(50px);
+    transition: opacity 0.8s ease,
+                transform 0.8s ease;
+}
+
+.scroll-animate.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+
+/* Different directions */
+
+.scroll-left {
+    opacity: 0;
+    transform: translateX(-60px);
+    transition: opacity 0.8s ease,
+                transform 0.8s ease;
+}
+
+.scroll-left.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+
+.scroll-right {
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity 0.8s ease,
+                transform 0.8s ease;
+}
+
+.scroll-right.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+
+/* Scale animation */
+
+.scroll-scale {
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 0.8s ease,
+                transform 0.8s ease;
+}
+
+.scroll-scale.show {
+    opacity: 1;
+    transform: scale(1);
+}
+
+
+/* Staggered cards */
+
+.scroll-stagger:nth-child(1) {
+    transition-delay: 0.1s;
+}
+
+.scroll-stagger:nth-child(2) {
+    transition-delay: 0.25s;
+}
+
+.scroll-stagger:nth-child(3) {
+    transition-delay: 0.4s;
+}
+/* ================= SCROLL ANIMATION ================= */
+
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(50px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.animate-on-scroll.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+/* ==========================================
+   KSGC AI CHATBOT
+========================================== */
+
+#ksgc-chatbot {
+    position: fixed;
+    right: 20px;
+    bottom: 85px;
+    z-index: 99999;
+    font-family: Arial, sans-serif;
+}
+
+
+/* ================= CHAT BUTTON ================= */
+
+#ksgc-chat-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 14px 20px;
+
+    background: #062b9c;
+    color: white;
+
+    border: 2px solid gold;
+    border-radius: 35px;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, .35);
+
+    transition: .3s ease;
+}
+
+#ksgc-chat-button i {
+    color: gold;
+    font-size: 20px;
+}
+
+#ksgc-chat-button:hover {
+    background: gold;
+    color: #062b9c;
+    transform: translateY(-3px);
+}
+
+#ksgc-chat-button:hover i {
+    color: #062b9c;
+}
+
+
+/* ================= CHAT WINDOW ================= */
+
+#ksgc-chat-window {
+    position: absolute;
+
+    right: 0;
+    bottom: 65px;
+
+    width: 350px;
+    max-width: calc(100vw - 30px);
+
+    background: white;
+
+    border: 2px solid gold;
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    box-shadow: 0 15px 45px rgba(0, 0, 0, .4);
+
+    display: none;
+
+    flex-direction: column;
+}
+
+#ksgc-chat-window.open {
+    display: flex;
+}
+
+
+/* ================= HEADER ================= */
+
+.ksgc-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 17px;
+
+    background: #062b9c;
+    color: white;
+
+    border-bottom: 2px solid gold;
+}
+
+.ksgc-chat-header strong {
+    display: block;
+    color: gold;
+    font-size: 16px;
+}
+
+.ksgc-chat-header small {
+    display: block;
+    margin-top: 4px;
+    color: #dce5ff;
+    font-size: 11px;
+}
+
+.ksgc-chat-header button {
+    background: transparent;
+    border: none;
+
+    color: white;
+
+    font-size: 25px;
+
+    cursor: pointer;
+}
+
+
+/* ================= MESSAGES ================= */
+
+#ksgc-chat-messages {
+    height: 300px;
+
+    padding: 15px;
+
+    overflow-y: auto;
+
+    background: #f4f7ff;
+}
+
+.ksgc-message {
+    max-width: 85%;
+
+    padding: 11px 14px;
+
+    margin-bottom: 12px;
+
+    border-radius: 15px;
+
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.ksgc-message.ai {
+    background: white;
+    color: #071b5c;
+
+    border-left: 3px solid gold;
+}
+
+.ksgc-message.user {
+    margin-left: auto;
+
+    background: #062b9c;
+    color: white;
+
+    border-right: 3px solid gold;
+}
+
+
+/* ================= QUICK OPTIONS ================= */
+
+.ksgc-chat-options {
+    display: flex;
+
+    gap: 7px;
+
+    padding: 10px;
+
+    overflow-x: auto;
+
+    background: white;
+
+    border-top: 1px solid #ddd;
+}
+
+.ksgc-chat-options button {
+    flex-shrink: 0;
+
+    padding: 7px 11px;
+
+    background: #eef2ff;
+    color: #062b9c;
+
+    border: 1px solid #062b9c;
+    border-radius: 20px;
+
+    font-size: 11px;
+
+    cursor: pointer;
+}
+
+.ksgc-chat-options button:hover {
+    background: #062b9c;
+    color: white;
+}
+
+
+/* ================= INPUT ================= */
+
+.ksgc-chat-input {
+    display: flex;
+
+    padding: 10px;
+
+    background: white;
+
+    border-top: 1px solid #ddd;
+}
+
+.ksgc-chat-input input {
+    flex: 1;
+
+    padding: 11px 13px;
+
+    border: 1px solid #ccc;
+    border-radius: 25px 0 0 25px;
+
+    outline: none;
+
+    font-size: 13px;
+}
+
+.ksgc-chat-input input:focus {
+    border-color: #062b9c;
+}
+
+.ksgc-chat-input button {
+    width: 48px;
+
+    border: none;
+    border-radius: 0 25px 25px 0;
+
+    background: #062b9c;
+    color: gold;
+
+    cursor: pointer;
+}
+
+.ksgc-chat-input button:hover {
+    background: gold;
+    color: #062b9c;
+}
+
+
+/* ================= MOBILE ================= */
+
+@media (max-width: 600px) {
+
+    #ksgc-chatbot {
+        right: 12px;
+        bottom: 75px;
+    }
+
+    #ksgc-chat-button span {
+        display: none;
+    }
+
+    #ksgc-chat-button {
+        width: 52px;
+        height: 52px;
+
+        padding: 0;
+
+        justify-content: center;
+
+        border-radius: 50%;
+    }
+
+    #ksgc-chat-button i {
+        font-size: 21px;
+    }
+
+    #ksgc-chat-window {
+        right: -2px;
+        bottom: 65px;
+
+        width: calc(100vw - 24px);
+    }
+
+}

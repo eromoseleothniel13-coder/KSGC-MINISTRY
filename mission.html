@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Our Mission | Knowledge Of Salvation Glorious Church</title>
+
+    <link rel="stylesheet" href="church-style.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<!-- ================= NAVIGATION ================= -->
+
+<nav>
+
+    <a href="index.html#Home" class="logo">
+        <img src="logo.png" alt="KSGC Logo">
+    </a>
+
+    <div class="menu-toggle" onclick="toggleMenu()">
+        <i class="fa-solid fa-bars"></i>
+    </div>
+
+    <div class="nav-links" id="navLinks">
+
+        <a href="index.html#Home" onclick="closeMenu()">Home</a>
+
+        <a href="about.html" onclick="closeMenu()">About</a>
+
+        <a href="purpose.html" onclick="closeMenu()">Purpose</a>
+
+        <a href="mission.html" onclick="closeMenu()">Mission</a>
+
+        <a href="index.html#MinistryFocus" onclick="closeMenu()">Ministry Focus</a>
+
+        <a href="index.html#Contact" onclick="closeMenu()">Contact</a>
+
+    </div>
+
+</nav>
+
+
+<!-- ================= MISSION ================= -->
+
+<section id="Mission">
+
+    <h2>OUR MISSION</h2>
+
+    <div class="mission-container">
+
+
+        <!-- 01 -->
+
+        <div class="mission-card">
+
+            <span class="mission-number">01</span>
+
+            <h3>Spiritual Growth</h3>
+
+            <p>
+                Equip every family in the Church to grow and develop
+                spiritually through personal fellowship with the Father.
+            </p>
+
+            <h4>
+                Ephesians 4:12 • 1 John 1:3
+            </h4>
+
+        </div>
+
+
+        <!-- 02 -->
+
+        <div class="mission-card">
+
+            <span class="mission-number">02</span>
+
+            <h3>Knowledge of Salvation</h3>
+
+            <p>
+                Equip the Church with the knowledge of salvation,
+                leading every believer to a personal revelation and
+                experience of our Lord and Saviour Jesus Christ in God.
+            </p>
+
+            <h4>
+                Luke 1:77
+            </h4>
+
+        </div>
+
+
+        <!-- 03 -->
+
+        <div class="mission-card">
+
+            <span class="mission-number">03</span>
+
+            <h3>Holy Living</h3>
+
+            <p>
+                Disciple the Church to live holy lives without blemish,
+                wrinkle or spot, pleasing our Lord Jesus Christ.
+            </p>
+
+            <h4>
+                Ephesians 5:27
+            </h4>
+
+        </div>
+
+
+        <!-- 04 -->
+
+        <div class="mission-card">
+
+            <span class="mission-number">04</span>
+
+            <h3>Purpose</h3>
+
+            <p>
+                Equip every member of the Church family to discover,
+                develop, deploy and fulfil their God-given purpose.
+            </p>
+
+            <h4>
+                Jeremiah 1:4–5 • Psalm 40:7–8 • 2 Timothy 1:9
+            </h4>
+
+        </div>
+
+
+        <!-- 05 -->
+
+        <div class="mission-card">
+
+            <span class="mission-number">05</span>
+
+            <h3>Word &amp; Holy Spirit</h3>
+
+            <p>
+                Equip the Church to live by the Word of God and under
+                the leading of the Holy Spirit.
+            </p>
+
+            <h4>
+                Romans 8:2,14
+            </h4>
+
+        </div>
+
+
+        <!-- 06 -->
+
+        <div class="mission-card">
+
+            <span class="mission-number">06</span>
+
+            <h3>Evangelism</h3>
+
+            <p>
+                Evangelise every harvest in every community, city,
+                nation and continent as the Holy Spirit leads us
+                for the glory of Jesus Christ.
+            </p>
+
+            <h4>
+                Matthew 28:19–20
+            </h4>
+
+        </div>
+
+
+        <!-- 07 -->
+
+        <div class="mission-card">
+
+            <span class="mission-number">07</span>
+
+            <h3>Next Generation</h3>
+
+            <p>
+                Raise and prepare children and young adults to lead
+                future generations into the Kingdom of God—the Father,
+                the Son and the Holy Spirit.
+            </p>
+
+            <h4>
+                Genesis 18:19 • 2 Timothy 1:6 • 2 Timothy 2:2
+            </h4>
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+function toggleMenu() {
+
+    document.getElementById("navLinks").classList.toggle("show");
+
+}
+
+function closeMenu() {
+
+    document.getElementById("navLinks").classList.remove("show");
+
+}
+
+</script>
+
+<!-- SCROLL TO TOP BUTTON -->
+
+<button id="scrollTopBtn"
+        aria-label="Scroll to top">
+
+    ↑
+
+</button>
+
+
+<script>
+
+window.addEventListener("scroll", function () {
+
+    const button = document.getElementById("scrollTopBtn");
+
+    if (window.scrollY > 300) {
+
+        button.classList.add("show");
+
+    } else {
+
+        button.classList.remove("show");
+
+    }
+
+});
+
+
+document.getElementById("scrollTopBtn").addEventListener("click", function () {
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+});
+
+</script>
+</body>
+
+</html>
