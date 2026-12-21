@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K.S.G.C | Media Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="media-admin-page">
+
+    <main class="registration-container media-dashboard">
+
+        <div class="registration-logo">
+            <img src="image/ksgc-logo.png" alt="K.S.G.C Logo">
+        </div>
+
+        <h2>Media Admin Dashboard</h2>
+        <p>Manage K.S.G.C church recordings.</p>
+
+        <nav class="media-admin-nav" aria-label="Admin sections">
+            <button type="button" class="active" data-admin-panel-button="message"
+                aria-pressed="true">
+                Message (For all recordings)
+            </button>
+            <button type="button" data-admin-panel-button="devotion"
+                aria-pressed="false">
+                Devotion (For uploading daily devotion)
+            </button>
+            <button type="button" data-admin-panel-button="events"
+                aria-pressed="false">
+                Events (For uploading events)
+            </button>
+        </nav>
+
+        <div id="adminPanelMessage" data-admin-panel="message">
+            <section class="media-admin-section">
+                <h3>Upload Recording</h3>
+
+                <form id="recordingPublishForm" class="recording-publish-form">
+                <label for="recordingTitle">Recording Title</label>
+                <input type="text" id="recordingTitle"
+                    maxlength="150" required>
+
+                <label for="preachingDate">Date the Preaching Was Done</label>
+                <input type="date" id="preachingDate" required>
+
+                <label for="recordingDescription">Description</label>
+                <textarea id="recordingDescription"
+                    maxlength="2000"></textarea>
+
+                <label for="recordingType">Recording Type</label>
+                <select id="recordingType" required>
+                    <option value="">Select Recording Type</option>
+                    <option value="audio">Audio</option>
+                    <option value="video">Video</option>
+                </select>
+
+                <label for="recordingFile">Audio or Video File (up to 500 MB)</label>
+                <input type="file" id="recordingFile"
+                    accept="audio/*,video/*" required>
+
+                <label for="recordingThumbnail">Thumbnail (JPEG, PNG, or WebP)</label>
+                <input type="file" id="recordingThumbnail"
+                    accept="image/jpeg,image/png,image/webp">
+
+                <fieldset class="noise-removal-options">
+                    <legend>Do you want to remove background noise?</legend>
+                    <label>
+                        <input type="radio" name="removeNoise" value="yes" required>
+                        Yes
+                    </label>
+                    <label>
+                        <input type="radio" name="removeNoise" value="no" required>
+                        No
+                    </label>
+                </fieldset>
+
+                <p class="noise-removal-help">
+                    Yes cleans the audio track before publishing. No publishes the original file.
+                    The published recording will appear in the members' Recordings portal.
+                </p>
+
+                <div class="recording-publish-actions">
+                    <button type="submit" id="publishOriginalButton" hidden>
+                        Publish Recording
+                    </button>
+                    <button type="submit" id="publishNoiseButton" hidden>
+                        Remove Noise and Publish
+                    </button>
+                </div>
+                <progress id="recordingProcessingProgress"
+                    class="recording-processing-progress" max="100"
+                    aria-label="Removing background noise" hidden></progress>
+                <span id="recordingProcessingPercent"
+                    class="recording-processing-percent" hidden>1%</span>
+                <p id="recordingPublishMessage" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+
+            <section class="media-admin-section">
+                <h3>Manage Recordings</h3>
+                <button type="button" id="refreshAdminRecordings">
+                    Refresh Recordings
+                </button>
+                <p id="adminRecordingMessage" role="status" aria-live="polite"></p>
+                <div id="adminRecordingsList" class="recordings-grid"
+                    aria-live="polite">
+                    Loading recordings...
+                </div>
+            </section>
+        </div>
+
+        <section class="media-admin-section admin-content-panel"
+            data-admin-panel="devotion" hidden>
+            <h3>Publish Daily Devotion</h3>
+            <form id="devotionPublishForm" class="recording-publish-form">
+                <label for="devotionDate">Devotion Date</label>
+                <input type="date" id="devotionDate" name="devotionDate" required>
+
+                <label for="devotionTitle">Title</label>
+                <input type="text" id="devotionTitle" name="title"
+                    maxlength="150" required>
+
+                <label for="devotionScriptureReference">Scripture Reference</label>
+                <input type="text" id="devotionScriptureReference"
+                    name="scriptureReference" maxlength="250">
+
+                <label for="devotionScriptureText">Scripture Text</label>
+                <textarea id="devotionScriptureText" name="scriptureText"
+                    maxlength="8000" rows="4"></textarea>
+
+                <label for="devotionMessage">Devotional Message</label>
+                <textarea id="devotionMessage" name="message"
+                    maxlength="8000" rows="6" required></textarea>
+
+                <label for="devotionPrayer">Prayer</label>
+                <textarea id="devotionPrayer" name="prayer"
+                    maxlength="4000" rows="4"></textarea>
+
+                <button type="submit">Publish Devotion</button>
+                <button type="button" id="cancelDevotionEdit" hidden>
+                    Cancel Editing
+                </button>
+                <p id="devotionPublishMessage" role="status" aria-live="polite"></p>
+            </form>
+            <h3>Manage Devotions</h3>
+            <div id="adminDevotionsList" class="admin-content-list" aria-live="polite">
+                Loading devotions...
+            </div>
+        </section>
+
+        <section class="media-admin-section admin-content-panel"
+            data-admin-panel="events" hidden>
+            <h3>Publish Event</h3>
+            <form id="eventPublishForm" class="recording-publish-form">
+                <label for="eventTitle">Event Name</label>
+                <input type="text" id="eventTitle" name="title"
+                    maxlength="150" required>
+
+                <label for="eventDate">Date and Time</label>
+                <input type="datetime-local" id="eventDate" name="eventDate" required>
+
+                <label for="eventVenue">Venue</label>
+                <input type="text" id="eventVenue" name="venue" maxlength="250">
+
+                <label for="eventDescription">Event Details</label>
+                <textarea id="eventDescription" name="description"
+                    maxlength="2000" rows="5"></textarea>
+
+                <label for="eventThumbnail">Event Thumbnail (JPEG, PNG, or WebP; up to 5 MB)</label>
+                <input type="file" id="eventThumbnail" name="thumbnail"
+                    accept="image/jpeg,image/png,image/webp">
+
+                <button type="submit">Publish Event</button>
+                <button type="button" id="cancelEventEdit" hidden>
+                    Cancel Editing
+                </button>
+                <p id="eventPublishMessage" role="status" aria-live="polite"></p>
+            </form>
+            <h3>Manage Events</h3>
+            <div id="adminEventsList" class="admin-content-list" aria-live="polite">
+                Loading events...
+            </div>
+        </section>
+
+        <button type="button" id="mediaAdminLogout">
+            Logout
+        </button>
+
+    </main>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="script.js"></script>
+</body>
+</html>

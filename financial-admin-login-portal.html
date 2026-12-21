@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K.S.G.C | Financial Admin Login</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="financial-login-page">
+    <main class="financial-login-card">
+        <div class="registration-logo">
+            <img src="image/ksgc-logo.png" alt="K.S.G.C Logo">
+        </div>
+        <p class="financial-eyebrow">Restricted access</p>
+        <h1>Financial Admin Portal</h1>
+        <p>Sign in to manage confidential church financial records.</p>
+
+        <form id="financialAdminLoginForm">
+            <label for="financialAdminName">Admin name</label>
+            <input id="financialAdminName" name="name" type="text"
+                autocomplete="username" required>
+
+            <label for="financialAdminPassword">Password</label>
+            <div class="password-field">
+                <input id="financialAdminPassword" name="password"
+                    type="password" autocomplete="current-password" required>
+                <button type="button" class="toggle-password"
+                    aria-label="Show password"
+                    onclick="togglePassword('financialAdminPassword', this)">
+                    <i data-lucide="eye"></i>
+                </button>
+            </div>
+
+            <button type="submit" id="financialAdminLoginButton">Sign In</button>
+            <p id="financialAdminLoginMessage" role="status" aria-live="polite"></p>
+        </form>
+
+        <a href="members.html">Back to Members Portal</a>
+    </main>
+    <script src="script.js"></script>
+    <script>
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>

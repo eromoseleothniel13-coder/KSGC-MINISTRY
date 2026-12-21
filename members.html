@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K.S.G.C Members Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="members-dashboard">
+    <div class="member-portal-layout">
+        <aside class="member-sidebar">
+            <a class="member-sidebar-brand" href="/members.html">
+                <img src="image/ksgc-logo.png" alt="">
+                <span>K.S.G.C<small>Members Portal</small></span>
+            </a>
+
+            <nav class="member-sidebar-nav" aria-label="Members portal sections">
+                <button type="button" data-member-panel-target="recordings"
+                    aria-current="page" aria-controls="memberPanelRecordings">
+                    Recordings
+                </button>
+                <button type="button" data-member-panel-target="livestream"
+                    aria-controls="memberPanelLivestream">
+                    Live Stream
+                </button>
+                <button type="button" data-member-panel-target="events"
+                    aria-controls="memberPanelEvents">
+                    Events
+                </button>
+                <button type="button" data-member-panel-target="devotion"
+                    aria-controls="memberPanelDevotion">
+                    Devotion
+                </button>
+                <button type="button" data-member-panel-target="contact"
+                    aria-controls="memberPanelContact">
+                    Contact Us
+                </button>
+            </nav>
+
+            <div class="member-sidebar-bottom">
+                <p class="member-sidebar-label">Administration</p>
+                <a href="media-admin-login-portal.html">Media Admin Portal</a>
+                <a href="financial-admin-login-portal.html">
+                    Financial Admin Portal
+                </a>
+                <button id="logoutButton" class="logout-button" type="button">
+                    Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <main class="member-main">
+            <header class="member-topbar">
+                <div>
+                    <p class="member-topbar-eyebrow">K.S.G.C Members Portal</p>
+                    <h1 id="memberPanelHeading">Recordings</h1>
+                </div>
+                <p id="welcomeMessage">Loading your account...</p>
+            </header>
+
+            <div class="member-panel-content">
+                <section class="member-content-panel" id="memberPanelRecordings"
+                    data-member-panel="recordings">
+                    <h2>Church Recordings</h2>
+                    <p class="member-panel-intro">
+                        Browse messages and enter the individual code for the
+                        recording you want to play.
+                    </p>
+                    <section class="member-section">
+                        <div class="recording-search-controls">
+                            <label for="recordingSearch">
+                                Search messages by name
+                                <input type="search" id="recordingSearch"
+                                    placeholder="Search message titles">
+                            </label>
+                            <label for="recordingSort">
+                                Sort by
+                                <select id="recordingSort">
+                                    <option value="az">A-Z</option>
+                                    <option value="recent" selected>
+                                        Recent preaching
+                                    </option>
+                                    <option value="oldest">Oldest preaching</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div id="publishedRecordings" class="recordings-grid"
+                            aria-live="polite">
+                            Loading recordings...
+                        </div>
+                    </section>
+                </section>
+
+                <section class="member-content-panel"
+                    id="memberPanelLivestream" data-member-panel="livestream"
+                    hidden>
+                    <h2>Live Stream</h2>
+                    <p class="member-panel-intro">
+                        Watch the KSGC MINISTRY YouTube livestream here when
+                        the channel is broadcasting. If no stream is available,
+                        check back during the service.
+                    </p>
+                    <div id="youtubeLivestreamFrame"
+                        class="youtube-livestream-frame"
+                        data-youtube-channel-id="UCrMN3tq1Q5AcZi74D0D4ZgQ"
+                        aria-live="polite">
+                        <p>
+                            Select Live Stream to connect to the KSGC MINISTRY
+                            YouTube channel.
+                        </p>
+                    </div>
+                    <a class="member-youtube-link"
+                        href="https://www.youtube.com/@KSGCMINISTRY"
+                        target="_blank" rel="noopener noreferrer">
+                        Open KSGC MINISTRY on YouTube
+                    </a>
+                </section>
+
+                <section class="member-content-panel" data-member-panel="events"
+                    id="memberPanelEvents" hidden>
+                    <h2>Upcoming Events</h2>
+                    <p class="member-panel-intro">
+                        Stay informed about upcoming church programmes.
+                    </p>
+                    <div id="upcomingEvents" class="published-events"
+                        aria-live="polite">Loading events...</div>
+                </section>
+
+                <section class="member-content-panel" data-member-panel="devotion"
+                    id="memberPanelDevotion" hidden>
+                    <h2>Daily Devotion</h2>
+                    <p class="member-panel-intro">
+                        Grow spiritually through God's Word every day.
+                    </p>
+                    <div id="dailyDevotion" aria-live="polite">
+                        <section class="member-section">
+                            <h3 id="devotionTitle">
+                                Loading daily devotion...
+                            </h3>
+                            <p id="devotionDate"></p>
+                        </section>
+                        <section class="member-section"
+                            id="devotionScriptureSection" hidden>
+                            <h3>Today's Scripture</h3>
+                            <p id="devotionScriptureReference"></p>
+                            <p id="devotionScriptureText"></p>
+                        </section>
+                        <section class="member-section"
+                            id="devotionMessageSection" hidden>
+                            <h3>Today's Message</h3>
+                            <p id="devotionMessage"></p>
+                        </section>
+                        <section class="member-section"
+                            id="devotionPrayerSection" hidden>
+                            <h3>Prayer</h3>
+                            <p id="devotionPrayer"></p>
+                        </section>
+                    </div>
+                </section>
+
+                <section class="member-content-panel" data-member-panel="contact"
+                    id="memberPanelContact" hidden>
+                    <h2>Contact Us</h2>
+                    <p class="member-panel-intro">
+                        Reach out to K.S.G.C for assistance or inquiries.
+                    </p>
+                    <section class="member-section member-contact-card">
+                        <h3>Chat with us on WhatsApp</h3>
+                        <p>Send a message to the church team at 09030199016.</p>
+                        <a class="member-section-link"
+                            href="https://wa.me/2349030199016"
+                            target="_blank" rel="noopener noreferrer">
+                            Contact Us
+                        </a>
+                    </section>
+                </section>
+            </div>
+
+            <footer class="member-footer">
+                <p>&copy; KSGC 2026</p>
+            </footer>
+        </main>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="script.js"></script>
+</body>
+</html>

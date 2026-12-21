@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Recording | K.S.G.C</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="media-admin-page">
+    <main class="registration-container media-dashboard">
+        <div class="registration-logo">
+            <img src="image/ksgc-logo.png" alt="K.S.G.C Logo">
+        </div>
+
+        <h2>Edit Recording</h2>
+        <p>Update recording information and files.</p>
+
+        <section class="media-admin-section">
+            <p id="recordingEditPageMessage" role="status" aria-live="polite">
+                Loading recording...
+            </p>
+            <form id="recordingEditPageForm" class="recording-publish-form" hidden>
+                <label for="editRecordingTitle">Recording Title</label>
+                <input type="text" id="editRecordingTitle" name="title"
+                    maxlength="150" required>
+
+                <label for="editPreachingDate">Date the Preaching Was Done</label>
+                <input type="date" id="editPreachingDate" name="preachingDate"
+                    required>
+
+                <label for="editRecordingDescription">Description</label>
+                <textarea id="editRecordingDescription" name="description"
+                    maxlength="2000" rows="4"></textarea>
+
+                <label for="editRecordingType">Recording Type</label>
+                <select id="editRecordingType" name="type" required>
+                    <option value="audio">Audio</option>
+                    <option value="video">Video</option>
+                </select>
+
+                <label for="editRecordingFile">Replace Audio or Video File (up to 500 MB)</label>
+                <input type="file" id="editRecordingFile" name="mediaFile"
+                    accept="audio/*,video/*">
+
+                <label for="editRecordingThumbnail">Add or replace thumbnail</label>
+                <input type="file" id="editRecordingThumbnail" name="thumbnail"
+                    accept="image/jpeg,image/png,image/webp">
+
+                <label class="recording-noise-edit-option">
+                    <input type="checkbox" id="editRecordingRemoveNoise"
+                        name="removeNoise">
+                    Remove background noise when saving
+                </label>
+
+                <progress id="recordingEditProcessingProgress"
+                    class="recording-processing-progress" max="100"
+                    aria-label="Removing background noise" hidden></progress>
+                <span id="recordingEditProcessingPercent"
+                    class="recording-processing-percent" hidden>1%</span>
+
+                <div class="recording-edit-page-actions">
+                    <button type="submit" id="saveRecordingChanges">
+                        Save Changes
+                    </button>
+                    <button type="button" id="deleteRecordingFromEdit"
+                        class="recording-delete-button">
+                        Delete Recording
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <a class="back-to-dashboard" href="media-admin.html">
+            Back to Manage Recordings
+        </a>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

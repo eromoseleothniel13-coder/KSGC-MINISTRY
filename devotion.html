@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K.S.G.C Daily Devotion</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>K.S.G.C Management System</h1>
+        <p>Daily Devotion</p>
+    </header>
+
+    <main>
+        <h2>Daily Devotion</h2>
+        <p>Grow spiritually through God's Word every day.</p>
+
+        <div id="dailyDevotion" aria-live="polite">
+            <section class="member-section">
+                <h3 id="devotionTitle">Loading daily devotion...</h3>
+                <p id="devotionDate"></p>
+            </section>
+
+            <section class="member-section" id="devotionScriptureSection" hidden>
+                <h3>Today's Scripture</h3>
+                <p id="devotionScriptureReference"></p>
+                <p id="devotionScriptureText"></p>
+            </section>
+
+            <section class="member-section" id="devotionMessageSection" hidden>
+                <h3>Today's Message</h3>
+                <p id="devotionMessage"></p>
+            </section>
+
+            <section class="member-section" id="devotionPrayerSection" hidden>
+                <h3>Prayer</h3>
+                <p id="devotionPrayer"></p>
+            </section>
+        </div>
+
+        <a class="back-to-dashboard" href="members.html">
+            Back to Members Dashboard
+        </a>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

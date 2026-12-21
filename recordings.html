@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K.S.G.C Recordings</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>K.S.G.C Management System</h1>
+        <p>Recordings Portal</p>
+    </header>
+
+    <main>
+        <h2>Church Recordings</h2>
+        <p>Choose a recording and enter its individual code to unlock and play it.</p>
+
+        <section class="member-section">
+            <h3>Published Recordings</h3>
+            <p>Each code unlocks only its matching recording.</p>
+            <div class="recording-search-controls">
+                <label for="recordingSearch">
+                    Search messages by name
+                    <input type="search" id="recordingSearch"
+                        placeholder="Search message titles">
+                </label>
+                <label for="recordingSort">
+                    Sort by
+                    <select id="recordingSort">
+                        <option value="az">A-Z</option>
+                        <option value="recent" selected>Recent</option>
+                        <option value="oldest">Long ago</option>
+                    </select>
+                </label>
+            </div>
+            <div id="publishedRecordings" class="recordings-grid" aria-live="polite">
+                Loading recordings...
+            </div>
+        </section>
+
+        <a class="back-to-dashboard" href="members.html">
+            Back to Members Dashboard
+        </a>
+    </main>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="script.js"></script>
+</body>
+</html>

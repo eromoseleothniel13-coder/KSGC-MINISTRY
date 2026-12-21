@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K.S.G.C | Media Admin Login</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="media-admin-login-page">
+
+    <main class="registration-container media-admin-login-card">
+
+        <div class="registration-logo">
+            <img src="image/ksgc-logo.png" alt="K.S.G.C Logo">
+        </div>
+
+        <h2>Media Admin Portal</h2>
+        <p>Authorised media team access only.</p>
+
+        <form id="mediaAdminLoginForm">
+
+            <input
+                type="text"
+                id="mediaAdminName"
+                placeholder="Admin Name"
+                required
+            >
+
+            <div class="password-field">
+                <input
+                    type="password"
+                    id="mediaAdminPassword"
+                    placeholder="Admin Password"
+                    required
+                >
+
+                <button type="button" class="toggle-password"
+                    aria-label="Show admin password"
+                    onclick="togglePassword('mediaAdminPassword', this)">
+                    <i data-lucide="eye"></i>
+                </button>
+            </div>
+
+            <button type="submit" id="mediaAdminLoginButton">
+                Sign In
+            </button>
+
+            <p id="mediaAdminMessage"></p>
+
+            <p class="signin-text">
+                <a href="members.html">Back to Members Portal</a>
+            </p>
+
+        </form>
+
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    </script>
+
+</body>
+</html>

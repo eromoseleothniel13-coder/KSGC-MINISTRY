@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K.S.G.C Financial Overview</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="financial-portal">
+    <div class="financial-shell">
+        <aside class="financial-sidebar">
+            <a class="financial-brand" href="financial-dashboard.html">
+                <img src="image/ksgc-logo.png" alt="">
+                <span>K.S.G.C<br><small>Finance</small></span>
+            </a>
+            <nav class="financial-navigation" aria-label="Financial portal">
+                <button type="button" class="active" data-financial-view="dashboard"
+                    aria-current="page">Dashboard</button>
+                <button type="button" data-financial-view="offerings">Offerings</button>
+                <button type="button" data-financial-view="tithes">Tithes</button>
+                <button type="button" data-financial-view="donations">Donations</button>
+                <button type="button" data-financial-view="expenses">Expenses</button>
+                <button type="button" data-financial-view="transactions">Transactions</button>
+                <button type="button" data-financial-view="reports">Reports</button>
+                <button type="button" data-financial-view="settings">Settings</button>
+            </nav>
+            <button type="button" id="financialAdminLogout"
+                class="financial-logout">Sign Out</button>
+        </aside>
+
+        <main class="financial-main">
+            <header class="financial-topbar">
+                <div>
+                    <p class="financial-eyebrow">Financial administration</p>
+                    <h1 id="financialPageHeading">K.S.G.C Financial Overview</h1>
+                </div>
+                <p id="financialAdminIdentity">Secured session</p>
+            </header>
+
+            <p id="financialGlobalMessage" class="financial-message"
+                role="status" aria-live="polite"></p>
+
+            <section data-financial-panel="dashboard" class="financial-panel">
+                <p class="financial-panel-intro">
+                    Live totals from recorded transactions.
+                </p>
+                <div class="financial-summary-grid">
+                    <article class="financial-summary-card">
+                        <span>Total Offerings</span>
+                        <strong id="financialTotalOfferings">₦0.00</strong>
+                    </article>
+                    <article class="financial-summary-card">
+                        <span>Total Tithes</span>
+                        <strong id="financialTotalTithes">₦0.00</strong>
+                    </article>
+                    <article class="financial-summary-card financial-summary-highlight">
+                        <span>Total Income</span>
+                        <strong id="financialTotalIncome">₦0.00</strong>
+                    </article>
+                    <article class="financial-summary-card">
+                        <span>Total Expenses</span>
+                        <strong id="financialTotalExpenses">₦0.00</strong>
+                    </article>
+                </div>
+                <section class="financial-content-card">
+                    <h2>Income and expenditure trend</h2>
+                    <p class="financial-muted">Monthly totals for the last six months</p>
+                    <div id="financialMonthlyChart" class="financial-monthly-chart"
+                        aria-live="polite">Loading report data...</div>
+                    <div class="financial-chart-legend">
+                        <span><i class="income-key"></i>Income</span>
+                        <span><i class="expense-key"></i>Expenses</span>
+                    </div>
+                </section>
+                <section class="financial-content-card">
+                    <h2>Recent transactions</h2>
+                    <div id="financialRecentTransactions" class="financial-table-wrap">
+                        Loading transactions...
+                    </div>
+                </section>
+            </section>
+
+            <section data-financial-panel="offerings" class="financial-panel" hidden>
+                <div class="financial-panel-heading">
+                    <div><h2>Offering Management</h2>
+                        <p>Record Sunday and special programme offerings.</p></div>
+                </div>
+                <form id="financialOfferingForm" class="financial-form">
+                    <label>Amount (NGN)<input name="amount" type="number"
+                        min="0.01" max="10000000000" step="0.01" required></label>
+                    <label>Date<input name="transactionDate" type="date" required></label>
+                    <label>Service<input name="service" type="text"
+                        maxlength="120" placeholder="Sunday service or programme" required></label>
+                    <label>Notes (optional)<textarea name="description"
+                        maxlength="2000" rows="3"></textarea></label>
+                    <button type="submit">Record Offering</button>
+                </form>
+                <section class="financial-content-card">
+                    <h3>Offering history</h3>
+                    <div id="financialOfferingHistory" class="financial-table-wrap">
+                        Select Offerings to load history.
+                    </div>
+                </section>
+            </section>
+
+            <section data-financial-panel="tithes" class="financial-panel" hidden>
+                <div class="financial-panel-heading">
+                    <div><h2>Tithe Management</h2>
+                        <p>Contributor details are private to authorised financial admins.</p></div>
+                </div>
+                <form id="financialTitheForm" class="financial-form">
+                    <label>Amount (NGN)<input name="amount" type="number"
+                        min="0.01" max="10000000000" step="0.01" required></label>
+                    <label>Date<input name="transactionDate" type="date" required></label>
+                    <label>Contributor (optional)<input name="contributorName"
+                        type="text" maxlength="160" autocomplete="off"></label>
+                    <label>Notes (optional)<textarea name="description"
+                        maxlength="2000" rows="3"></textarea></label>
+                    <button type="submit">Record Tithe</button>
+                </form>
+                <section class="financial-content-card">
+                    <h3>Tithe summaries and history</h3>
+                    <div class="financial-date-filter">
+                        <label>From<input id="financialTitheFrom" type="date"></label>
+                        <label>To<input id="financialTitheTo" type="date"></label>
+                        <button type="button" id="financialTitheFilter">Search by date</button>
+                    </div>
+                    <p id="financialTitheSummary" class="financial-summary-line"></p>
+                    <div id="financialTitheHistory" class="financial-table-wrap">
+                        Select Tithes to load history.
+                    </div>
+                </section>
+            </section>
+
+            <section data-financial-panel="donations" class="financial-panel" hidden>
+                <div class="financial-panel-heading">
+                    <div><h2>Donations</h2>
+                        <p>Track gifts designated for special purposes.</p></div>
+                </div>
+                <form id="financialDonationForm" class="financial-form">
+                    <label>Amount (NGN)<input name="amount" type="number"
+                        min="0.01" max="10000000000" step="0.01" required></label>
+                    <label>Date<input name="transactionDate" type="date" required></label>
+                    <label>Donor (optional)<input name="contributorName"
+                        type="text" maxlength="160" autocomplete="off"></label>
+                    <label>Purpose / Notes<textarea name="description"
+                        maxlength="2000" rows="3"></textarea></label>
+                    <button type="submit">Record Donation</button>
+                </form>
+                <section class="financial-content-card">
+                    <h3>Donation history</h3>
+                    <div id="financialDonationHistory" class="financial-table-wrap">
+                        Select Donations to load history.
+                    </div>
+                </section>
+            </section>
+
+            <section data-financial-panel="expenses" class="financial-panel" hidden>
+                <div class="financial-panel-heading">
+                    <div><h2>Expense Management</h2>
+                        <p>Record church spending by category.</p></div>
+                </div>
+                <form id="financialExpenseForm" class="financial-form">
+                    <label>Amount (NGN)<input name="amount" type="number"
+                        min="0.01" max="10000000000" step="0.01" required></label>
+                    <label>Date<input name="transactionDate" type="date" required></label>
+                    <label>Category<select name="category" required>
+                        <option value="">Choose category</option>
+                        <option>Utilities</option><option>Maintenance</option>
+                        <option>Welfare</option><option>Transport</option>
+                        <option>Programmes</option><option>Supplies</option>
+                        <option>Other</option>
+                    </select></label>
+                    <label>Description<textarea name="description"
+                        maxlength="2000" rows="3" required></textarea></label>
+                    <button type="submit">Record Expense</button>
+                </form>
+                <section class="financial-content-card">
+                    <h3>Expense history</h3>
+                    <div id="financialExpenseHistory" class="financial-table-wrap">
+                        Select Expenses to load history.
+                    </div>
+                </section>
+            </section>
+
+            <section data-financial-panel="transactions" class="financial-panel"
+                hidden>
+                <div class="financial-panel-heading">
+                    <div><h2>All Transactions</h2>
+                        <p>Edits and deletions remain in the audit history.</p></div>
+                </div>
+                <div id="financialAllTransactions" class="financial-table-wrap">
+                    Select Transactions to load history.
+                </div>
+            </section>
+
+            <section data-financial-panel="reports" class="financial-panel"
+                id="financialPrintableReport" hidden>
+                <div class="financial-panel-heading">
+                    <div><h2>Financial Reports</h2>
+                        <p>Daily, weekly and monthly income and expenditure summaries.</p></div>
+                </div>
+                <form id="financialReportForm" class="financial-report-controls">
+                    <label>Report period<select name="period">
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                    </select></label>
+                    <label>Choose date<input name="date" type="date" required></label>
+                    <button type="submit">Generate Report</button>
+                    <button type="button" id="financialPrintReport"
+                        class="financial-secondary-button">Print / Save as PDF</button>
+                </form>
+                <div id="financialReportOutput" class="financial-content-card">
+                    Choose a period and date to generate a report.
+                </div>
+            </section>
+
+            <section data-financial-panel="settings" class="financial-panel"
+                hidden>
+                <div class="financial-panel-heading">
+                    <div><h2>Settings and Accountability</h2>
+                        <p>Financial records are restricted to the financial admin session.</p></div>
+                </div>
+                <section class="financial-content-card">
+                    <h3>Security</h3>
+                    <p>Sessions automatically expire after 15 minutes without activity.</p>
+                    <p>Edits create a replacement record and preserve the original.</p>
+                    <button type="button" id="financialDownloadBackup">
+                        Download Financial Database Backup
+                    </button>
+                </section>
+                <section class="financial-content-card">
+                    <h3>Recent activity</h3>
+                    <div id="financialActivityHistory" class="financial-table-wrap">
+                        Loading activity...
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <dialog id="financialEditDialog" class="financial-dialog">
+        <form id="financialEditForm">
+            <h2>Edit Transaction</h2>
+            <p>Saving creates an edited replacement and preserves the original in the audit history.</p>
+            <label>Type<select name="type" required>
+                <option value="offering">Offering</option><option value="tithe">Tithe</option>
+                <option value="donation">Donation</option><option value="expense">Expense</option>
+            </select></label>
+            <label>Amount (NGN)<input name="amount" type="number"
+                min="0.01" max="10000000000" step="0.01" required></label>
+            <label>Date<input name="transactionDate" type="date" required></label>
+            <label>Service (offerings)<input name="service" type="text" maxlength="120"></label>
+            <label>Category (expenses)<input name="category" type="text" maxlength="120"></label>
+            <label>Contributor<input name="contributorName" type="text" maxlength="160"></label>
+            <label>Description<textarea name="description" maxlength="2000" rows="3"></textarea></label>
+            <label>Reason for edit<textarea name="correctionReason"
+                maxlength="1000" rows="2" required></textarea></label>
+            <div class="financial-dialog-actions">
+                <button type="button" id="financialCancelEdit"
+                    class="financial-secondary-button">Cancel</button>
+                <button type="submit">Save Changes</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="script.js"></script>
+</body>
+</html>
