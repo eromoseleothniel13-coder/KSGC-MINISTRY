@@ -1,32 +1,39 @@
 require("dotenv").config();
 
 const Brevo = require("@getbrevo/brevo");
-
 const crypto = require("crypto");
-
-require("dotenv").config();
-
 const express = require("express");
 const session = require("express-session");
 const bcrypt = require("bcryptjs");
 const fs = require("fs");
 const os = require("os");
-const Database = require("better-sqlite3");
 const path = require("path");
 const { spawn } = require("child_process");
 const multer = require("multer");
 const ffmpegPath = require("ffmpeg-static");
 
+// EXPRESS APP
 const app = express();
-const db = new Database(
-    process.env.NODE_ENV === "production"
-        ? "/var/data/ksgc.db"
-        : path.join(__dirname, "ksgc.db")
+
+// SUPABASE DATABASE
+const pool = require("./database");
+
+// RECORDING STORAGE
+const recordingStorageDirectory = path.resolve(
+    __dirname,
+    "..",
+    "ksgc-recordings"
 );
-const recordingStorageDirectory = path.resolve(__dirname, "..", "ksgc-recordings");
+
 const recordingProcessProgress = new Map();
+
 const isProduction = process.env.NODE_ENV === "production";
 const sessionSecret = process.env.SESSION_SECRET;
+
+if (!sessionSecret) {
+    throw new Error("SESSION_SECRET is missing from your .env file.");
+}
+
 const recordingProgressIdPattern =
     /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
@@ -236,109 +243,6 @@ function requireFinancialAdmin(req, res, next) {
     next();
 }
 
-// DATABASE
-db.exec(`
-    CREATE TABLE IF NOT EXISTS members (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        full_name TEXT NOT NULL,
-        email TEXT NOT NULL UNIQUE,
-        password TEXT NOT NULL,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS password_resets (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        email TEXT NOT NULL UNIQUE,
-        code_hash TEXT NOT NULL,
-        expires_at INTEGER NOT NULL,
-        attempts INTEGER DEFAULT 0
-    );
-
-    CREATE TABLE IF NOT EXISTS recordings (
-        id TEXT PRIMARY KEY,
-        recording_code TEXT NOT NULL UNIQUE,
-        recording_code_date TEXT NOT NULL,
-        title TEXT NOT NULL,
-        preaching_date TEXT NOT NULL,
-        description TEXT NOT NULL DEFAULT '',
-        type TEXT NOT NULL CHECK (type IN ('audio', 'video')),
-        mime_type TEXT NOT NULL,
-        storage_name TEXT NOT NULL UNIQUE,
-        noise_removed INTEGER NOT NULL DEFAULT 0,
-        file_size INTEGER NOT NULL,
-        thumbnail_name TEXT,
-        thumbnail_mime_type TEXT,
-        published_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS devotions (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        devotion_date TEXT NOT NULL UNIQUE,
-        title TEXT NOT NULL,
-        scripture_reference TEXT NOT NULL DEFAULT '',
-        scripture_text TEXT NOT NULL DEFAULT '',
-        message TEXT NOT NULL,
-        prayer TEXT NOT NULL DEFAULT '',
-        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS events (
-        id TEXT PRIMARY KEY,
-        title TEXT NOT NULL,
-        description TEXT NOT NULL DEFAULT '',
-        event_date TEXT NOT NULL,
-        venue TEXT NOT NULL DEFAULT '',
-        thumbnail_name TEXT,
-        thumbnail_mime_type TEXT,
-        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS recording_access_code_email_limits (
-        member_id INTEGER PRIMARY KEY,
-        sent_at INTEGER NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS financial_transactions (
-        id TEXT PRIMARY KEY,
-        type TEXT NOT NULL CHECK (type IN ('offering', 'tithe', 'donation', 'expense')),
-        amount_kobo INTEGER NOT NULL CHECK (amount_kobo > 0),
-        transaction_date TEXT NOT NULL,
-        service TEXT NOT NULL DEFAULT '',
-        category TEXT NOT NULL DEFAULT '',
-        contributor_name TEXT NOT NULL DEFAULT '',
-        description TEXT NOT NULL DEFAULT '',
-        recorded_by TEXT NOT NULL,
-        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'voided')),
-        voided_by TEXT,
-        voided_at DATETIME,
-        superseded_by TEXT,
-        corrects_id TEXT
-    );
-
-    CREATE TABLE IF NOT EXISTS financial_activity_log (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        actor TEXT NOT NULL,
-        action TEXT NOT NULL,
-        transaction_id TEXT,
-        related_transaction_id TEXT,
-        details TEXT NOT NULL DEFAULT '',
-        occurred_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE INDEX IF NOT EXISTS idx_recordings_published_at
-    ON recordings(published_at);
-
-    CREATE INDEX IF NOT EXISTS idx_events_event_date
-    ON events(event_date);
-
-    CREATE INDEX IF NOT EXISTS idx_financial_transactions_date_type
-    ON financial_transactions(transaction_date, type, status);
-
-    CREATE INDEX IF NOT EXISTS idx_financial_activity_time
-    ON financial_activity_log(occurred_at);
-`);
-
 const lagosDateFormatter = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Africa/Lagos",
     year: "numeric",
@@ -398,93 +302,70 @@ function getCurrentUnlockedRecordingIds(req) {
     );
 }
 
-const recordingColumns = new Set(
-    db.prepare("PRAGMA table_info(recordings)").all()
-        .map(column => column.name)
-);
-if (!recordingColumns.has("thumbnail_name")) {
-    db.exec("ALTER TABLE recordings ADD COLUMN thumbnail_name TEXT");
-}
-if (!recordingColumns.has("thumbnail_mime_type")) {
-    db.exec("ALTER TABLE recordings ADD COLUMN thumbnail_mime_type TEXT");
-}
-if (!recordingColumns.has("recording_code")) {
-    db.exec("ALTER TABLE recordings ADD COLUMN recording_code TEXT");
-}
-if (!recordingColumns.has("recording_code_date")) {
-    db.exec("ALTER TABLE recordings ADD COLUMN recording_code_date TEXT");
-}
-if (!recordingColumns.has("preaching_date")) {
-    db.exec("ALTER TABLE recordings ADD COLUMN preaching_date TEXT");
-}
-db.exec(`
-    UPDATE recordings
-    SET preaching_date = substr(published_at, 1, 10)
-    WHERE preaching_date IS NULL OR preaching_date = ''
-`);
-const recordingsWithoutCodes = db.prepare(`
-    SELECT id
-    FROM recordings
-    WHERE recording_code IS NULL OR recording_code = ''
-`).all();
-const findRecordingCode = db.prepare(`
-    SELECT 1
-    FROM recordings
-    WHERE recording_code = ?
-`);
-function generateUniqueRecordingCode() {
+// GENERATE UNIQUE RECORDING CODES USING SUPABASE
+
+async function generateUniqueRecordingCode(queryable = pool) {
     let recordingCode;
-    do {
+    let exists = true;
+
+    while (exists) {
         recordingCode = String(crypto.randomInt(0, 100000000))
             .padStart(8, "0");
-    } while (findRecordingCode.get(recordingCode));
+
+        const result = await queryable.query(
+            `SELECT 1 FROM recordings WHERE recording_code = $1`,
+            [recordingCode]
+        );
+
+        exists = result.rows.length > 0;
+    }
+
     return recordingCode;
 }
-const assignRecordingCode = db.prepare(`
-    UPDATE recordings
-    SET recording_code = ?
-    WHERE id = ?
-`);
-for (const recording of recordingsWithoutCodes) {
-    assignRecordingCode.run(
-        generateUniqueRecordingCode(),
-        recording.id
-    );
-}
-db.exec(`
-    CREATE UNIQUE INDEX IF NOT EXISTS recordings_recording_code_unique
-    ON recordings(recording_code)
-`);
-const refreshRecordingCodesForToday = db.transaction(() => {
+
+// REFRESH RECORDING CODES USING SUPABASE
+
+async function refreshRecordingCodesForToday() {
     const dateKey = getLagosDateKey();
-    const recordingsToRefresh = db.prepare(`
-        SELECT id
-        FROM recordings
-        WHERE recording_code_date IS NULL
-           OR recording_code_date <> ?
-    `).all(dateKey);
-    for (const recording of recordingsToRefresh) {
-        db.prepare(`
+    const client = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+        await client.query(`
             UPDATE recordings
-            SET recording_code = ?, recording_code_date = ?
-            WHERE id = ?
-        `).run(
-            generateUniqueRecordingCode(),
-            dateKey,
-            recording.id
+            SET preaching_date = to_char(published_at, 'YYYY-MM-DD')
+            WHERE preaching_date IS NULL OR preaching_date = ''
+        `);
+
+        const result = await client.query(
+            `SELECT id
+             FROM recordings
+             WHERE recording_code IS NULL
+                OR recording_code = ''
+                OR recording_code_date IS NULL
+                OR recording_code_date <> $1
+             FOR UPDATE`,
+            [dateKey]
         );
+
+        for (const recording of result.rows) {
+            const recordingCode = await generateUniqueRecordingCode(client);
+            await client.query(
+                `UPDATE recordings
+                 SET recording_code = $1,
+                     recording_code_date = $2
+                 WHERE id = $3`,
+                [recordingCode, dateKey, recording.id]
+            );
+        }
+
+        await client.query("COMMIT");
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
     }
-});
-refreshRecordingCodesForToday();
-const eventColumns = new Set(
-    db.prepare("PRAGMA table_info(events)").all()
-        .map(column => column.name)
-);
-if (!eventColumns.has("thumbnail_name")) {
-    db.exec("ALTER TABLE events ADD COLUMN thumbnail_name TEXT");
-}
-if (!eventColumns.has("thumbnail_mime_type")) {
-    db.exec("ALTER TABLE events ADD COLUMN thumbnail_mime_type TEXT");
 }
 const financialTransactionTypes = new Set([
     "offering", "tithe", "donation", "expense"
@@ -552,12 +433,39 @@ function getFinancialTransactionFields(body) {
     };
 }
 
-function logFinancialActivity(actor, action, transactionId, relatedId, details) {
-    db.prepare(`
+async function logFinancialActivity(
+    actor,
+    action,
+    transactionId,
+    relatedId,
+    details,
+    queryable = pool
+) {
+    await queryable.query(`
         INSERT INTO financial_activity_log
             (actor, action, transaction_id, related_transaction_id, details)
-        VALUES (?, ?, ?, ?, ?)
-    `).run(actor, action, transactionId, relatedId, details);
+        VALUES ($1, $2, $3, $4, $5)
+    `, [actor, action, transactionId, relatedId, details]);
+}
+
+async function withTransaction(operation) {
+    const client = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+        const result = await operation(client);
+        await client.query("COMMIT");
+        return result;
+    } catch (error) {
+        try {
+            await client.query("ROLLBACK");
+        } catch (rollbackError) {
+            console.error("Database transaction rollback failed:", rollbackError);
+        }
+        throw error;
+    } finally {
+        client.release();
+    }
 }
 
 function getFinancialDateRange(period, dateValue) {
@@ -776,16 +684,16 @@ app.get("/financial-dashboard.html", (req, res) => {
     res.sendFile(path.join(__dirname, "financial-dashboard.html"));
 });
 
-app.get("/", (req, res) => {
+app.get("/", async (req, res) => {
     res.set("Cache-Control", "no-store");
-    const hasRegisteredMembers = db.prepare(`
+    const hasRegisteredMembers = await pool.query(`
         SELECT 1
         FROM members
         LIMIT 1
-    `).get();
+    `);
     res.sendFile(path.join(
         __dirname,
-        hasRegisteredMembers ? "login.html" : "index.html"
+        hasRegisteredMembers.rows.length ? "login.html" : "index.html"
     ));
 });
 
@@ -855,11 +763,12 @@ app.post("/api/register", async (req, res) => {
 
         const cleanEmail = email.trim().toLowerCase();
 
-        const existingMember = db.prepare(
-            "SELECT id FROM members WHERE email = ?"
-        ).get(cleanEmail);
+        const existingMember = await pool.query(
+            "SELECT id FROM members WHERE email = $1",
+            [cleanEmail]
+        );
 
-        if (existingMember) {
+        if (existingMember.rows.length) {
             return res.status(409).json({
                 message: "This email is already registered. Please sign in."
             });
@@ -867,13 +776,14 @@ app.post("/api/register", async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, 12);
 
-        const result = db.prepare(`
+        const result = await pool.query(`
             INSERT INTO members (full_name, email, password)
-            VALUES (?, ?, ?)
-        `).run(fullName.trim(), cleanEmail, hashedPassword);
+            VALUES ($1, $2, $3)
+            RETURNING id
+        `, [fullName.trim(), cleanEmail, hashedPassword]);
 
         req.session.mediaAdmin = false;
-        req.session.memberId = result.lastInsertRowid;
+        req.session.memberId = result.rows[0].id;
         req.session.unlockedRecordingIds = [];
 
         return res.status(201).json({
@@ -900,9 +810,11 @@ app.post("/api/login", async (req, res) => {
             });
         }
 
-        const member = db.prepare(
-            "SELECT * FROM members WHERE email = ?"
-        ).get(email.trim().toLowerCase());
+        const result = await pool.query(
+            "SELECT * FROM members WHERE email = $1",
+            [email.trim().toLowerCase()]
+        );
+        const member = result.rows[0];
 
         if (!member) {
             return res.status(401).json({
@@ -1039,9 +951,9 @@ app.post("/api/financial/logout", (req, res) => {
     res.json({ message: "Financial admin logged out." });
 });
 
-app.get("/healthz", (req, res) => {
+app.get("/healthz", async (req, res) => {
     try {
-        db.prepare("SELECT 1 AS ok").get();
+        await pool.query("SELECT 1 AS ok");
         res.set("Cache-Control", "no-store");
         res.json({ status: "ok" });
     } catch (error) {
@@ -1058,24 +970,24 @@ app.get("/api/financial/session", requireFinancialAdmin, (req, res) => {
     });
 });
 
-app.get("/api/financial/dashboard", requireFinancialAdmin, (req, res) => {
+app.get("/api/financial/dashboard", requireFinancialAdmin, async (req, res) => {
     const totals = {
         offering: 0,
         tithe: 0,
         donation: 0,
         expense: 0
     };
-    const rows = db.prepare(`
+    const result = await pool.query(`
         SELECT type, COALESCE(SUM(amount_kobo), 0) AS amount_kobo
         FROM financial_transactions
         WHERE status = 'active'
         GROUP BY type
-    `).all();
-    rows.forEach(row => {
-        totals[row.type] = row.amount_kobo;
+    `);
+    result.rows.forEach(row => {
+        totals[row.type] = Number(row.amount_kobo);
     });
 
-    const monthly = db.prepare(`
+    const monthlyResult = await pool.query(`
         SELECT substr(transaction_date, 1, 7) AS month,
             COALESCE(SUM(CASE WHEN type = 'expense' THEN amount_kobo ELSE 0 END), 0)
                 AS expenses_kobo,
@@ -1083,10 +995,18 @@ app.get("/api/financial/dashboard", requireFinancialAdmin, (req, res) => {
                 AS income_kobo
         FROM financial_transactions
         WHERE status = 'active'
-            AND transaction_date >= date('now', 'start of month', '-5 months')
+            AND transaction_date >= to_char(
+                date_trunc('month', CURRENT_DATE) - INTERVAL '5 months',
+                'YYYY-MM-DD'
+            )
         GROUP BY substr(transaction_date, 1, 7)
         ORDER BY month
-    `).all();
+    `);
+    const monthly = monthlyResult.rows.map(row => ({
+        ...row,
+        expenses_kobo: Number(row.expenses_kobo),
+        income_kobo: Number(row.income_kobo)
+    }));
 
     res.set("Cache-Control", "no-store");
     res.json({
@@ -1098,7 +1018,7 @@ app.get("/api/financial/dashboard", requireFinancialAdmin, (req, res) => {
     });
 });
 
-app.get("/api/financial/transactions", requireFinancialAdmin, (req, res) => {
+app.get("/api/financial/transactions", requireFinancialAdmin, async (req, res) => {
     const type = String(req.query.type || "");
     const from = String(req.query.from || "");
     const to = String(req.query.to || "");
@@ -1124,56 +1044,60 @@ app.get("/api/financial/transactions", requireFinancialAdmin, (req, res) => {
         conditions.push("status = 'active'");
     }
     if (type) {
-        conditions.push("type = ?");
+        conditions.push(`type = $${parameters.length + 1}`);
         parameters.push(type);
     }
     if (from) {
-        conditions.push("transaction_date >= ?");
+        conditions.push(`transaction_date >= $${parameters.length + 1}`);
         parameters.push(from);
     }
     if (to) {
-        conditions.push("transaction_date <= ?");
+        conditions.push(`transaction_date <= $${parameters.length + 1}`);
         parameters.push(to);
     }
     const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
-    const transactions = db.prepare(`
+    const transactionsResult = await pool.query(`
         SELECT id, type, amount_kobo, transaction_date, service, category,
                contributor_name, description, recorded_by, created_at,
                status, voided_by, voided_at, superseded_by, corrects_id
         FROM financial_transactions
         ${where}
         ORDER BY transaction_date DESC, created_at DESC, id DESC
-    `).all(...parameters);
+    `, parameters);
     const activeConditions = ["status = 'active'"];
     const activeParameters = [];
     if (type) {
-        activeConditions.push("type = ?");
+        activeConditions.push(`type = $${activeParameters.length + 1}`);
         activeParameters.push(type);
     }
     if (from) {
-        activeConditions.push("transaction_date >= ?");
+        activeConditions.push(`transaction_date >= $${activeParameters.length + 1}`);
         activeParameters.push(from);
     }
     if (to) {
-        activeConditions.push("transaction_date <= ?");
+        activeConditions.push(`transaction_date <= $${activeParameters.length + 1}`);
         activeParameters.push(to);
     }
-    const activeSummary = db.prepare(`
+    const activeSummaryResult = await pool.query(`
         SELECT COUNT(*) AS count,
                COALESCE(SUM(amount_kobo), 0) AS amount_kobo
         FROM financial_transactions
         WHERE ${activeConditions.join(" AND ")}
-    `).get(...activeParameters);
+    `, activeParameters);
+    const activeSummary = activeSummaryResult.rows[0];
 
     res.set("Cache-Control", "no-store");
     res.json({
-        transactions,
-        activeCount: activeSummary.count,
-        activeTotalKobo: activeSummary.amount_kobo
+        transactions: transactionsResult.rows.map(row => ({
+            ...row,
+            amount_kobo: Number(row.amount_kobo)
+        })),
+        activeCount: Number(activeSummary.count),
+        activeTotalKobo: Number(activeSummary.amount_kobo)
     });
 });
 
-app.post("/api/financial/transactions", requireFinancialAdmin, (req, res) => {
+app.post("/api/financial/transactions", requireFinancialAdmin, async (req, res) => {
     const result = getFinancialTransactionFields(req.body);
     if (result.error) {
         return res.status(400).json({ message: result.error });
@@ -1183,13 +1107,13 @@ app.post("/api/financial/transactions", requireFinancialAdmin, (req, res) => {
     const fields = result.fields;
     const actor = req.session.financialAdminName;
     try {
-        db.transaction(() => {
-            db.prepare(`
+        await withTransaction(async client => {
+            await client.query(`
                 INSERT INTO financial_transactions
                     (id, type, amount_kobo, transaction_date, service,
                      category, contributor_name, description, recorded_by)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            `).run(
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+            `, [
                 transactionId,
                 fields.type,
                 fields.amountKobo,
@@ -1199,8 +1123,8 @@ app.post("/api/financial/transactions", requireFinancialAdmin, (req, res) => {
                 fields.contributorName,
                 fields.description,
                 actor
-            );
-            logFinancialActivity(
+            ]);
+            await logFinancialActivity(
                 actor,
                 "recorded",
                 transactionId,
@@ -1209,9 +1133,10 @@ app.post("/api/financial/transactions", requireFinancialAdmin, (req, res) => {
                     type: fields.type,
                     amountKobo: fields.amountKobo,
                     transactionDate: fields.transactionDate
-                })
+                }),
+                client
             );
-        }).immediate();
+        });
     } catch (error) {
         console.error("Financial transaction creation failed:", error);
         return res.status(500).json({
@@ -1219,23 +1144,28 @@ app.post("/api/financial/transactions", requireFinancialAdmin, (req, res) => {
         });
     }
 
+    const transaction = await pool.query(`
+        SELECT * FROM financial_transactions WHERE id = $1
+    `, [transactionId]);
     res.status(201).json({
         message: "Financial transaction recorded.",
-        transaction: db.prepare(`
-            SELECT * FROM financial_transactions WHERE id = ?
-        `).get(transactionId)
+        transaction: {
+            ...transaction.rows[0],
+            amount_kobo: Number(transaction.rows[0].amount_kobo)
+        }
     });
 });
 
 app.post(
     "/api/financial/transactions/:id/correct",
     requireFinancialAdmin,
-    (req, res) => {
-        const existing = db.prepare(`
+    async (req, res) => {
+        const existingResult = await pool.query(`
             SELECT id, type, amount_kobo, status
             FROM financial_transactions
-            WHERE id = ?
-        `).get(String(req.params.id));
+            WHERE id = $1
+        `, [String(req.params.id)]);
+        const existing = existingResult.rows[0];
         if (!existing) {
             return res.status(404).json({
                 message: "Financial transaction not found."
@@ -1262,23 +1192,23 @@ app.post(
         const fields = result.fields;
         const actor = req.session.financialAdminName;
         try {
-            db.transaction(() => {
-                const voidResult = db.prepare(`
+            await withTransaction(async client => {
+                const voidResult = await client.query(`
                     UPDATE financial_transactions
-                    SET status = 'voided', voided_by = ?,
-                        voided_at = CURRENT_TIMESTAMP, superseded_by = ?
-                    WHERE id = ? AND status = 'active'
-                `).run(actor, replacementId, existing.id);
-                if (!voidResult.changes) {
+                    SET status = 'voided', voided_by = $1,
+                        voided_at = CURRENT_TIMESTAMP, superseded_by = $2
+                    WHERE id = $3 AND status = 'active'
+                `, [actor, replacementId, existing.id]);
+                if (!voidResult.rowCount) {
                     throw new Error("TRANSACTION_ALREADY_CHANGED");
                 }
-                db.prepare(`
+                await client.query(`
                     INSERT INTO financial_transactions
                         (id, type, amount_kobo, transaction_date, service,
                          category, contributor_name, description, recorded_by,
                          corrects_id)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                `).run(
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+                `, [
                     replacementId,
                     fields.type,
                     fields.amountKobo,
@@ -1289,8 +1219,8 @@ app.post(
                     fields.description,
                     actor,
                     existing.id
-                );
-                logFinancialActivity(
+                ]);
+                await logFinancialActivity(
                     actor,
                     "corrected",
                     existing.id,
@@ -1302,9 +1232,10 @@ app.post(
                         newType: fields.type,
                         newAmountKobo: fields.amountKobo,
                         transactionDate: fields.transactionDate
-                    })
+                    }),
+                    client
                 );
-            }).immediate();
+            });
         } catch (error) {
             if (error.message === "TRANSACTION_ALREADY_CHANGED") {
                 return res.status(409).json({
@@ -1317,11 +1248,15 @@ app.post(
             });
         }
 
+        const transaction = await pool.query(`
+            SELECT * FROM financial_transactions WHERE id = $1
+        `, [replacementId]);
         res.json({
             message: "Transaction updated. The original remains in the audit history.",
-            transaction: db.prepare(`
-                SELECT * FROM financial_transactions WHERE id = ?
-            `).get(replacementId)
+            transaction: {
+                ...transaction.rows[0],
+                amount_kobo: Number(transaction.rows[0].amount_kobo)
+            }
         });
     }
 );
@@ -1329,13 +1264,14 @@ app.post(
 app.delete(
     "/api/financial/transactions/:id",
     requireFinancialAdmin,
-    (req, res) => {
+    async (req, res) => {
         const transactionId = String(req.params.id);
-        const existing = db.prepare(`
+        const existingResult = await pool.query(`
             SELECT id, type, amount_kobo, transaction_date, status
             FROM financial_transactions
-            WHERE id = ?
-        `).get(transactionId);
+            WHERE id = $1
+        `, [transactionId]);
+        const existing = existingResult.rows[0];
         if (!existing) {
             return res.status(404).json({
                 message: "Financial transaction not found."
@@ -1349,17 +1285,17 @@ app.delete(
 
         const actor = req.session.financialAdminName;
         try {
-            db.transaction(() => {
-                const update = db.prepare(`
+            await withTransaction(async client => {
+                const update = await client.query(`
                     UPDATE financial_transactions
-                    SET status = 'voided', voided_by = ?,
+                    SET status = 'voided', voided_by = $1,
                         voided_at = CURRENT_TIMESTAMP
-                    WHERE id = ? AND status = 'active'
-                `).run(actor, transactionId);
-                if (!update.changes) {
+                    WHERE id = $2 AND status = 'active'
+                `, [actor, transactionId]);
+                if (!update.rowCount) {
                     throw new Error("TRANSACTION_ALREADY_CHANGED");
                 }
-                logFinancialActivity(
+                await logFinancialActivity(
                     actor,
                     "voided",
                     transactionId,
@@ -1368,9 +1304,10 @@ app.delete(
                         type: existing.type,
                         amountKobo: existing.amount_kobo,
                         transactionDate: existing.transaction_date
-                    })
+                    }),
+                    client
                 );
-            }).immediate();
+            });
         } catch (error) {
             if (error.message === "TRANSACTION_ALREADY_CHANGED") {
                 return res.status(409).json({
@@ -1389,7 +1326,7 @@ app.delete(
     }
 );
 
-app.get("/api/financial/reports", requireFinancialAdmin, (req, res) => {
+app.get("/api/financial/reports", requireFinancialAdmin, async (req, res) => {
     const period = String(req.query.period || "");
     const dateValue = String(req.query.date || "");
     const range = getFinancialDateRange(period, dateValue);
@@ -1399,19 +1336,23 @@ app.get("/api/financial/reports", requireFinancialAdmin, (req, res) => {
         });
     }
 
-    const transactions = db.prepare(`
+    const transactionResult = await pool.query(`
         SELECT id, type, amount_kobo, transaction_date, service, category,
                description, recorded_by
         FROM financial_transactions
-        WHERE status = 'active' AND transaction_date BETWEEN ? AND ?
+        WHERE status = 'active' AND transaction_date BETWEEN $1 AND $2
         ORDER BY transaction_date ASC, created_at ASC, id ASC
-    `).all(range.from, range.to);
+    `, [range.from, range.to]);
     const totals = {
         offering: 0,
         tithe: 0,
         donation: 0,
         expense: 0
     };
+    const transactions = transactionResult.rows.map(transaction => ({
+        ...transaction,
+        amount_kobo: Number(transaction.amount_kobo)
+    }));
     transactions.forEach(transaction => {
         totals[transaction.type] += transaction.amount_kobo;
     });
@@ -1427,132 +1368,114 @@ app.get("/api/financial/reports", requireFinancialAdmin, (req, res) => {
     });
 });
 
-app.get("/api/financial/activity", requireFinancialAdmin, (req, res) => {
-    const activity = db.prepare(`
+app.get("/api/financial/activity", requireFinancialAdmin, async (req, res) => {
+    const result = await pool.query(`
         SELECT id, actor, action, transaction_id,
                related_transaction_id, details, occurred_at
         FROM financial_activity_log
         ORDER BY occurred_at DESC, id DESC
         LIMIT 200
-    `).all();
+    `);
     res.set("Cache-Control", "no-store");
-    res.json({ activity });
+    res.json({ activity: result.rows });
 });
 
-app.get("/api/financial/backup", requireFinancialAdmin, (req, res) => {
-    const backupPath = path.join(
-        os.tmpdir(),
-        `ksgc-financial-backup-${crypto.randomUUID()}.sqlite`
+function toPostgresSqlLiteral(value) {
+    if (value === null || value === undefined) {
+        return "NULL";
+    }
+    if (typeof value === "number" || typeof value === "bigint") {
+        return String(value);
+    }
+    if (typeof value === "boolean") {
+        return value ? "TRUE" : "FALSE";
+    }
+    const stringValue = value instanceof Date
+        ? value.toISOString()
+        : String(value);
+    return `'${stringValue.replace(/'/g, "''")}'`;
+}
+
+function buildFinancialBackupSql(transactionRows, activityRows) {
+    const transactionColumns = [
+        "id", "type", "amount_kobo", "transaction_date", "service",
+        "category", "contributor_name", "description", "recorded_by",
+        "created_at", "status", "voided_by", "voided_at",
+        "superseded_by", "corrects_id"
+    ];
+    const activityColumns = [
+        "id", "actor", "action", "transaction_id",
+        "related_transaction_id", "details", "occurred_at"
+    ];
+    const statements = [
+        "-- KSGC financial data backup. Restore into the matching schema.",
+        "BEGIN;"
+    ];
+
+    for (const row of transactionRows) {
+        statements.push(
+            `INSERT INTO public.financial_transactions (${transactionColumns.join(", ")}) ` +
+            `VALUES (${transactionColumns.map(column => toPostgresSqlLiteral(row[column])).join(", ")}) ` +
+            `ON CONFLICT (id) DO UPDATE SET ` +
+            transactionColumns
+                .filter(column => column !== "id")
+                .map(column => `${column} = EXCLUDED.${column}`)
+                .join(", ") +
+            ";"
+        );
+    }
+    for (const row of activityRows) {
+        statements.push(
+            `INSERT INTO public.financial_activity_log (${activityColumns.join(", ")}) ` +
+            `VALUES (${activityColumns.map(column => toPostgresSqlLiteral(row[column])).join(", ")}) ` +
+            `ON CONFLICT (id) DO NOTHING;`
+        );
+    }
+    statements.push(
+        `SELECT setval(pg_get_serial_sequence('public.financial_activity_log', 'id'), ` +
+        `COALESCE((SELECT MAX(id) FROM public.financial_activity_log), 1), ` +
+        `EXISTS (SELECT 1 FROM public.financial_activity_log));`,
+        "COMMIT;"
     );
-    let backupDb;
+
+    return `${statements.join("\n")}\n`;
+}
+
+app.get("/api/financial/backup", requireFinancialAdmin, async (req, res) => {
     try {
-        logFinancialActivity(
+        await logFinancialActivity(
             req.session.financialAdminName,
             "backup_downloaded",
             null,
             null,
             "Financial database backup downloaded."
         );
-        backupDb = new Database(backupPath);
-        backupDb.exec(`
-            CREATE TABLE financial_transactions (
-                id TEXT PRIMARY KEY,
-                type TEXT NOT NULL,
-                amount_kobo INTEGER NOT NULL,
-                transaction_date TEXT NOT NULL,
-                service TEXT NOT NULL,
-                category TEXT NOT NULL,
-                contributor_name TEXT NOT NULL,
-                description TEXT NOT NULL,
-                recorded_by TEXT NOT NULL,
-                created_at DATETIME NOT NULL,
-                status TEXT NOT NULL,
-                voided_by TEXT,
-                voided_at DATETIME,
-                superseded_by TEXT,
-                corrects_id TEXT
-            );
-            CREATE TABLE financial_activity_log (
-                id INTEGER PRIMARY KEY,
-                actor TEXT NOT NULL,
-                action TEXT NOT NULL,
-                transaction_id TEXT,
-                related_transaction_id TEXT,
-                details TEXT NOT NULL,
-                occurred_at DATETIME NOT NULL
-            );
-            CREATE INDEX idx_financial_backup_date
-            ON financial_transactions(transaction_date, type, status);
-        `);
-
-        const transactionRows = db.prepare(`
+        const [transactionResult, activityResult] = await Promise.all([
+            pool.query(`
             SELECT * FROM financial_transactions
             ORDER BY transaction_date, created_at, id
-        `).all();
-        const activityRows = db.prepare(`
+        `),
+            pool.query(`
             SELECT * FROM financial_activity_log
             ORDER BY occurred_at, id
-        `).all();
-        backupDb.transaction(() => {
-            const insertTransaction = backupDb.prepare(`
-                INSERT INTO financial_transactions VALUES
-                    (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            `);
-            transactionRows.forEach(row => {
-                insertTransaction.run(
-                    row.id, row.type, row.amount_kobo, row.transaction_date,
-                    row.service, row.category, row.contributor_name,
-                    row.description, row.recorded_by, row.created_at, row.status,
-                    row.voided_by, row.voided_at, row.superseded_by,
-                    row.corrects_id
-                );
-            });
-            const insertActivity = backupDb.prepare(`
-                INSERT INTO financial_activity_log VALUES
-                    (?, ?, ?, ?, ?, ?, ?)
-            `);
-            activityRows.forEach(row => {
-                insertActivity.run(
-                    row.id, row.actor, row.action, row.transaction_id,
-                    row.related_transaction_id, row.details, row.occurred_at
-                );
-            });
-        }).immediate();
-        backupDb.close();
-        backupDb = null;
+        `)
+        ]);
+        const backup = buildFinancialBackupSql(
+            transactionResult.rows,
+            activityResult.rows
+        );
+        const filename =
+            `ksgc-financial-backup-${new Date().toISOString().slice(0, 10)}.sql`;
+        res.set("Cache-Control", "no-store");
+        res.set("Content-Type", "application/sql; charset=utf-8");
+        res.set("Content-Disposition", `attachment; filename="${filename}"`);
+        return res.send(backup);
     } catch (error) {
         console.error("Financial database backup failed:", error);
-        if (backupDb && backupDb.open) {
-            backupDb.close();
-        }
-        try {
-            fs.rmSync(backupPath, { force: true });
-        } catch (cleanupError) {
-            console.error("Financial backup temporary-file cleanup failed:", cleanupError);
-        }
         return res.status(500).json({
             message: "Unable to create the financial database backup."
         });
     }
-
-    res.set("Cache-Control", "no-store");
-    res.download(
-        backupPath,
-        `ksgc-financial-backup-${new Date().toISOString().slice(0, 10)}.sqlite`,
-        error => {
-            fs.promises.rm(backupPath, { force: true }).catch(cleanupError => {
-                console.error("Financial backup temporary-file cleanup failed:", cleanupError);
-            });
-            if (error) {
-                console.error("Financial database backup download failed:", error);
-                if (!res.headersSent) {
-                    res.status(500).json({
-                        message: "Unable to download the financial database backup."
-                    });
-                }
-            }
-        }
-    );
 });
 
 // PUBLISH A MEDIA RECORDING
@@ -1765,7 +1688,7 @@ app.post("/api/media/recordings", (req, res) => {
             });
 
             const id = crypto.randomUUID();
-            const recordingCode = generateUniqueRecordingCode();
+            const recordingCode = await generateUniqueRecordingCode();
             const recordingCodeDate = getLagosDateKey();
             const storageName = id;
             storedFilePath = path.join(recordingStorageDirectory, storageName);
@@ -1795,51 +1718,53 @@ app.post("/api/media/recordings", (req, res) => {
             }
 
             try {
-                db.prepare(`
-                    INSERT INTO recordings
-                    (id, recording_code, recording_code_date, title, preaching_date, description, type, mime_type, storage_name,
-                     noise_removed, file_size, thumbnail_name,
-                     thumbnail_mime_type)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                `).run(
-                    id,
-                    recordingCode,
-                    recordingCodeDate,
-                    title,
-                    preachingDate,
-                    description,
-                    type,
-                    publishedMimeType,
-                    storageName,
-                    noiseRemoved ? 1 : 0,
-                    fileSize,
-                    thumbnailName || null,
-                    thumbnailMimeType || null
-                );
-            } catch (error) {
-                await fs.promises.rm(storedFilePath, { force: true });
-                storedFilePath = undefined;
-                if (storedThumbnailPath) {
-                    await fs.promises.rm(storedThumbnailPath, { force: true });
-                }
-                throw error;
-            }
+    await pool.query(
+        `INSERT INTO recordings
+        (
+            id,
+            recording_code,
+            recording_code_date,
+            title,
+            preaching_date,
+            description,
+            type,
+            mime_type,
+            storage_name,
+            noise_removed,
+            file_size,
+            thumbnail_name,
+            thumbnail_mime_type
+        )
+        VALUES (
+            $1, $2, $3, $4, $5, $6, $7,
+            $8, $9, $10, $11, $12, $13
+        )`,
+        [
+            id,
+            recordingCode,
+            recordingCodeDate,
+            title,
+            preachingDate,
+            description,
+            type,
+            publishedMimeType,
+            storageName,
+            noiseRemoved ? 1 : 0,
+            fileSize,
+            thumbnailName || null,
+            thumbnailMimeType || null
+        ]
+    );
+} catch (error) {
+    await fs.promises.rm(storedFilePath, { force: true });
+    storedFilePath = undefined;
 
-            return res.status(201).json({
-                message: noiseRemoved
-                    ? "Noise reduced and recording published."
-                    : "Recording published.",
-                recording: {
-                    id,
-                    title,
-                    preachingDate,
-                    description,
-                    type,
-                    mimeType: publishedMimeType,
-                    noiseRemoved,
-                    fileSize
-                }
-            });
+    if (storedThumbnailPath) {
+        await fs.promises.rm(storedThumbnailPath, { force: true });
+    }
+
+    throw error;
+};
         } catch (error) {
             console.error("Recording publish failed:", error);
             recordingProcessProgress.delete(
@@ -1897,13 +1822,14 @@ app.patch("/api/media/recordings/:id", (req, res) => {
             const thumbnailFile = req.files?.thumbnail?.[0];
             const mediaFile = req.files?.mediaFile?.[0];
 
-            const recording = db.prepare(`
+            const recordingResult = await pool.query(`
                 SELECT id, title, description, type, mime_type, storage_name,
                        preaching_date, noise_removed, file_size, thumbnail_name,
                        thumbnail_mime_type
                 FROM recordings
-                WHERE id = ?
-            `).get(req.params.id);
+                WHERE id = $1
+            `, [req.params.id]);
+            const recording = recordingResult.rows[0];
             if (!recording) {
                 return res.status(404).json({
                     message: "Recording not found."
@@ -2125,13 +2051,14 @@ app.patch("/api/media/recordings/:id", (req, res) => {
             await fs.promises.mkdir(recordingStorageDirectory, {
                 recursive: true
             });
-            db.prepare(`
+            await pool.query(`
                 UPDATE recordings
-                SET title = ?, preaching_date = ?, description = ?, type = ?, storage_name = ?, mime_type = ?,
-                    noise_removed = ?, file_size = ?, thumbnail_name = ?,
-                    thumbnail_mime_type = ?
-                WHERE id = ?
-            `).run(
+                SET title = $1, preaching_date = $2, description = $3,
+                    type = $4, storage_name = $5, mime_type = $6,
+                    noise_removed = $7, file_size = $8, thumbnail_name = $9,
+                    thumbnail_mime_type = $10
+                WHERE id = $11
+            `, [
                 title,
                 preachingDate,
                 description,
@@ -2143,7 +2070,7 @@ app.patch("/api/media/recordings/:id", (req, res) => {
                 thumbnailName,
                 thumbnailMimeType,
                 recording.id
-            );
+            ]);
             committed = true;
 
             let cleanupWarning = false;
@@ -2226,25 +2153,26 @@ app.patch("/api/media/recordings/:id", (req, res) => {
     });
 });
 
-app.delete("/api/media/recordings/:id", (req, res) => {
+app.delete("/api/media/recordings/:id", async (req, res) => {
     if (!req.session.mediaAdmin) {
         return res.status(401).json({
             message: "Please sign in as a media administrator."
         });
     }
 
-    const recording = db.prepare(`
+    const recordingResult = await pool.query(`
         SELECT storage_name, thumbnail_name
         FROM recordings
-        WHERE id = ?
-    `).get(req.params.id);
+        WHERE id = $1
+    `, [req.params.id]);
+    const recording = recordingResult.rows[0];
     if (!recording) {
         return res.status(404).json({
             message: "Recording not found."
         });
     }
 
-    db.prepare("DELETE FROM recordings WHERE id = ?").run(req.params.id);
+    await pool.query("DELETE FROM recordings WHERE id = $1", [req.params.id]);
     let cleanupWarning = false;
     for (const name of [recording.storage_name, recording.thumbnail_name]) {
         if (!name) continue;
@@ -2276,7 +2204,7 @@ app.get("/api/media/processing/:id", (req, res) => {
     res.json(status || { progress: 1, complete: false });
 });
 
-app.post("/api/media/devotion", (req, res) => {
+app.post("/api/media/devotion", async (req, res) => {
     if (!req.session.mediaAdmin) {
         return res.status(401).json({
             message: "Please sign in as a media administrator."
@@ -2316,10 +2244,10 @@ app.post("/api/media/devotion", (req, res) => {
         });
     }
 
-    db.prepare(`
+    await pool.query(`
         INSERT INTO devotions
             (devotion_date, title, scripture_reference, scripture_text, message, prayer)
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES ($1, $2, $3, $4, $5, $6)
         ON CONFLICT(devotion_date) DO UPDATE SET
             title = excluded.title,
             scripture_reference = excluded.scripture_reference,
@@ -2327,14 +2255,14 @@ app.post("/api/media/devotion", (req, res) => {
             message = excluded.message,
             prayer = excluded.prayer,
             updated_at = CURRENT_TIMESTAMP
-    `).run(
+    `, [
         devotionDate,
         title,
         scriptureReference,
         scriptureText,
         message,
         prayer
-    );
+    ]);
 
     res.status(201).json({
         message: "Daily devotion published.",
@@ -2342,23 +2270,23 @@ app.post("/api/media/devotion", (req, res) => {
     });
 });
 
-app.get("/api/media/devotions", (req, res) => {
+app.get("/api/media/devotions", async (req, res) => {
     if (!req.session.mediaAdmin) {
         return res.status(401).json({
             message: "Please sign in as a media administrator."
         });
     }
 
-    const devotions = db.prepare(`
+    const result = await pool.query(`
         SELECT id, devotion_date, title, scripture_reference,
                scripture_text, message, prayer
         FROM devotions
         ORDER BY devotion_date DESC, id DESC
-    `).all();
-    res.json({ devotions });
+    `);
+    res.json({ devotions: result.rows });
 });
 
-app.patch("/api/media/devotions/:id", (req, res) => {
+app.patch("/api/media/devotions/:id", async (req, res) => {
     if (!req.session.mediaAdmin) {
         return res.status(401).json({
             message: "Please sign in as a media administrator."
@@ -2401,13 +2329,13 @@ app.patch("/api/media/devotions/:id", (req, res) => {
     }
 
     try {
-        const result = db.prepare(`
+        const result = await pool.query(`
             UPDATE devotions
-            SET devotion_date = ?, title = ?, scripture_reference = ?,
-                scripture_text = ?, message = ?, prayer = ?,
+            SET devotion_date = $1, title = $2, scripture_reference = $3,
+                scripture_text = $4, message = $5, prayer = $6,
                 updated_at = CURRENT_TIMESTAMP
-            WHERE id = ?
-        `).run(
+            WHERE id = $7
+        `, [
             devotionDate,
             title,
             scriptureReference,
@@ -2415,12 +2343,12 @@ app.patch("/api/media/devotions/:id", (req, res) => {
             message,
             prayer,
             id
-        );
-        if (!result.changes) {
+        ]);
+        if (!result.rowCount) {
             return res.status(404).json({ message: "Devotion not found." });
         }
     } catch (error) {
-        if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+        if (error.code === "23505") {
             return res.status(409).json({
                 message: "A devotion already exists for that date."
             });
@@ -2432,7 +2360,7 @@ app.patch("/api/media/devotions/:id", (req, res) => {
     res.json({ message: "Daily devotion updated." });
 });
 
-app.delete("/api/media/devotions/:id", (req, res) => {
+app.delete("/api/media/devotions/:id", async (req, res) => {
     if (!req.session.mediaAdmin) {
         return res.status(401).json({
             message: "Please sign in as a media administrator."
@@ -2443,27 +2371,31 @@ app.delete("/api/media/devotions/:id", (req, res) => {
     if (!Number.isSafeInteger(id) || id < 1) {
         return res.status(400).json({ message: "Choose a valid devotion." });
     }
-    const result = db.prepare("DELETE FROM devotions WHERE id = ?").run(id);
-    if (!result.changes) {
+    const result = await pool.query(
+        "DELETE FROM devotions WHERE id = $1",
+        [id]
+    );
+    if (!result.rowCount) {
         return res.status(404).json({ message: "Devotion not found." });
     }
     res.json({ message: "Daily devotion deleted." });
 });
 
-app.get("/api/devotion", (req, res) => {
+app.get("/api/devotion", async (req, res) => {
     if (!req.session.memberId && !req.session.mediaAdmin) {
         return res.status(401).json({
             message: "Please sign in to view the daily devotion."
         });
     }
 
-    const devotion = db.prepare(`
+    const result = await pool.query(`
         SELECT devotion_date, title, scripture_reference,
                scripture_text, message, prayer
         FROM devotions
         ORDER BY devotion_date DESC
         LIMIT 1
-    `).get();
+    `);
+    const devotion = result.rows[0];
     res.json({ devotion: devotion || null });
 });
 
@@ -2527,12 +2459,12 @@ app.post("/api/media/events", (req, res) => {
                 );
             }
             const normalizedEventDate = new Date(timestamp).toISOString();
-            db.prepare(`
+            await pool.query(`
                 INSERT INTO events
                     (id, title, description, event_date, venue,
                      thumbnail_name, thumbnail_mime_type)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            `).run(
+                VALUES ($1, $2, $3, $4, $5, $6, $7)
+            `, [
                 id,
                 title,
                 description,
@@ -2540,7 +2472,7 @@ app.post("/api/media/events", (req, res) => {
                 venue,
                 thumbnailName,
                 thumbnailFile ? thumbnailFile.mimetype : null
-            );
+            ]);
             return res.status(201).json({
                 message: "Event published.",
                 event: {
@@ -2589,11 +2521,18 @@ app.patch("/api/media/events/:id", (req, res) => {
         }
 
         const id = String(req.params.id);
-        const event = db.prepare(`
-            SELECT thumbnail_name, thumbnail_mime_type
-            FROM events
-            WHERE id = ?
-        `).get(id);
+        let eventResult;
+        try {
+            eventResult = await pool.query(`
+                SELECT thumbnail_name, thumbnail_mime_type
+                FROM events
+                WHERE id = $1
+            `, [id]);
+        } catch (error) {
+            console.error("Event lookup before update failed:", error);
+            return res.status(500).json({ message: "Unable to update event." });
+        }
+        const event = eventResult.rows[0];
         if (!event) {
             return res.status(404).json({ message: "Event not found." });
         }
@@ -2640,12 +2579,12 @@ app.patch("/api/media/events/:id", (req, res) => {
                 );
             }
             const normalizedEventDate = new Date(timestamp).toISOString();
-            db.prepare(`
+            await pool.query(`
                 UPDATE events
-                SET title = ?, description = ?, event_date = ?, venue = ?,
-                    thumbnail_name = ?, thumbnail_mime_type = ?
-                WHERE id = ?
-            `).run(
+                SET title = $1, description = $2, event_date = $3,
+                    venue = $4, thumbnail_name = $5, thumbnail_mime_type = $6
+                WHERE id = $7
+            `, [
                 title,
                 description,
                 normalizedEventDate,
@@ -2653,7 +2592,7 @@ app.patch("/api/media/events/:id", (req, res) => {
                 replacementThumbnailName || event.thumbnail_name,
                 thumbnailFile ? thumbnailFile.mimetype : event.thumbnail_mime_type,
                 id
-            );
+            ]);
         } catch (error) {
             console.error("Event update failed:", error);
             if (replacementThumbnailName) {
@@ -2690,13 +2629,18 @@ app.delete("/api/media/events/:id", async (req, res) => {
         });
     }
 
-    const event = db.prepare(`
-        SELECT thumbnail_name FROM events WHERE id = ?
-    `).get(String(req.params.id));
+    const eventResult = await pool.query(
+        "SELECT thumbnail_name FROM events WHERE id = $1",
+        [String(req.params.id)]
+    );
+    const event = eventResult.rows[0];
     if (!event) {
         return res.status(404).json({ message: "Event not found." });
     }
-    db.prepare("DELETE FROM events WHERE id = ?").run(String(req.params.id));
+    await pool.query(
+        "DELETE FROM events WHERE id = $1",
+        [String(req.params.id)]
+    );
 
     let cleanupWarning = false;
     if (event.thumbnail_name) {
@@ -2717,34 +2661,35 @@ app.delete("/api/media/events/:id", async (req, res) => {
     });
 });
 
-app.get("/api/events", (req, res) => {
+app.get("/api/events", async (req, res) => {
     if (!req.session.memberId && !req.session.mediaAdmin) {
         return res.status(401).json({
             message: "Please sign in to view events."
         });
     }
 
-    const events = db.prepare(`
+    const result = await pool.query(`
         SELECT id, title, description, event_date, venue,
                thumbnail_name IS NOT NULL AS has_thumbnail
         FROM events
         ORDER BY event_date ASC, id ASC
-    `).all();
-    res.json({ events });
+    `);
+    res.json({ events: result.rows });
 });
 
-app.get("/api/events/:id/thumbnail", (req, res) => {
+app.get("/api/events/:id/thumbnail", async (req, res) => {
     if (!req.session.memberId && !req.session.mediaAdmin) {
         return res.status(401).json({
             message: "Please sign in to view event thumbnails."
         });
     }
 
-    const thumbnail = db.prepare(`
+    const result = await pool.query(`
         SELECT thumbnail_name, thumbnail_mime_type
         FROM events
-        WHERE id = ?
-    `).get(String(req.params.id));
+        WHERE id = $1
+    `, [String(req.params.id)]);
+    const thumbnail = result.rows[0];
     if (!thumbnail || !thumbnail.thumbnail_name) {
         return res.status(404).json({ message: "Event thumbnail not found." });
     }
@@ -2776,7 +2721,7 @@ app.get("/api/events/:id/thumbnail", (req, res) => {
     );
 });
 
-app.post("/api/recordings/:id/access-code", (req, res) => {
+app.post("/api/recordings/:id/access-code", async (req, res) => {
     res.set("Cache-Control", "no-store");
     if (!req.session.memberId) {
         return res.status(401).json({
@@ -2784,13 +2729,14 @@ app.post("/api/recordings/:id/access-code", (req, res) => {
         });
     }
 
-    refreshRecordingCodesForToday();
+    await refreshRecordingCodesForToday();
     const recordingId = String(req.params.id);
-    const recording = db.prepare(`
+    const recordingResult = await pool.query(`
         SELECT recording_code
         FROM recordings
-        WHERE id = ?
-    `).get(recordingId);
+        WHERE id = $1
+    `, [recordingId]);
+    const recording = recordingResult.rows[0];
     if (!recording) {
         return res.status(404).json({
             message: "Recording not found."
@@ -2834,15 +2780,16 @@ app.post("/api/recordings/:id/access-code", (req, res) => {
 
     delete req.session.recordingCodeAttempts;
     delete req.session.recordingCodeAttemptWindowStartedAt;
-    db.prepare(`
+    const nextRecordingCode = await generateUniqueRecordingCode();
+    await pool.query(`
         UPDATE recordings
-        SET recording_code = ?, recording_code_date = ?
-        WHERE id = ?
-    `).run(
-        generateUniqueRecordingCode(),
+        SET recording_code = $1, recording_code_date = $2
+        WHERE id = $3
+    `, [
+        nextRecordingCode,
         getLagosDateKey(),
         recordingId
-    );
+    ]);
     const unlockedRecordingIds = getCurrentUnlockedRecordingIds(req);
     unlockedRecordingIds.add(recordingId);
     req.session.unlockedRecordingIds = [...unlockedRecordingIds];
@@ -2859,22 +2806,24 @@ app.post("/api/recordings/:id/access-code/email", async (req, res) => {
         });
     }
 
-    const member = db.prepare(`
+    const memberResult = await pool.query(`
         SELECT full_name, email
         FROM members
-        WHERE id = ?
-    `).get(req.session.memberId);
+        WHERE id = $1
+    `, [req.session.memberId]);
+    const member = memberResult.rows[0];
     if (!member) {
         return res.status(401).json({
             message: "Your member session is no longer valid. Please sign in again."
         });
     }
-    refreshRecordingCodesForToday();
-    const recording = db.prepare(`
+    await refreshRecordingCodesForToday();
+    const recordingResult = await pool.query(`
         SELECT title, recording_code
         FROM recordings
-        WHERE id = ?
-    `).get(String(req.params.id));
+        WHERE id = $1
+    `, [String(req.params.id)]);
+    const recording = recordingResult.rows[0];
     if (!recording) {
         return res.status(404).json({
             message: "Recording not found."
@@ -2888,28 +2837,36 @@ app.post("/api/recordings/:id/access-code/email", async (req, res) => {
 
     const now = Date.now();
     const resendCooldownMs = 5 * 60 * 1000;
-    const retryAfterSeconds = db.transaction(() => {
-        const previousRequest = db.prepare(`
+    const retryAfterSeconds = await withTransaction(async client => {
+        await client.query(`
+            INSERT INTO recording_access_code_email_limits (member_id, sent_at)
+            VALUES ($1, $2)
+            ON CONFLICT(member_id) DO NOTHING
+        `, [req.session.memberId, now - resendCooldownMs]);
+
+        const previousResult = await client.query(`
             SELECT sent_at
             FROM recording_access_code_email_limits
-            WHERE member_id = ?
-        `).get(req.session.memberId);
+            WHERE member_id = $1
+            FOR UPDATE
+        `, [req.session.memberId]);
+        const previousRequest = previousResult.rows[0];
 
         if (previousRequest) {
             const remainingMs =
-                previousRequest.sent_at + resendCooldownMs - now;
+                Number(previousRequest.sent_at) + resendCooldownMs - now;
             if (remainingMs > 0) {
                 return Math.ceil(remainingMs / 1000);
             }
         }
 
-        db.prepare(`
-            INSERT INTO recording_access_code_email_limits (member_id, sent_at)
-            VALUES (?, ?)
-            ON CONFLICT(member_id) DO UPDATE SET sent_at = excluded.sent_at
-        `).run(req.session.memberId, now);
+        await client.query(`
+            UPDATE recording_access_code_email_limits
+            SET sent_at = $1
+            WHERE member_id = $2
+        `, [now, req.session.memberId]);
         return 0;
-    })();
+    });
 
     if (retryAfterSeconds > 0) {
         res.set("Retry-After", String(retryAfterSeconds));
@@ -2942,18 +2899,18 @@ app.post("/api/recordings/:id/access-code/email", async (req, res) => {
         });
     } catch (error) {
         console.error("Recording code email failed:", error);
-        db.prepare(`
+        await pool.query(`
             DELETE FROM recording_access_code_email_limits
-            WHERE member_id = ? AND sent_at = ?
-        `).run(req.session.memberId, now);
+            WHERE member_id = $1 AND sent_at = $2
+        `, [req.session.memberId, now]);
         return res.status(502).json({
             message: "Unable to send the code by email. Please try again later."
         });
     }
 });
 
-app.get("/api/recordings", requireRecordingViewer, (req, res) => {
-    refreshRecordingCodesForToday();
+app.get("/api/recordings", requireRecordingViewer, async (req, res) => {
+    await refreshRecordingCodesForToday();
     const isMediaAdmin = isRecordingMediaAdmin(req);
     const recordingCodeField = isMediaAdmin
         ? "recording_code"
@@ -2961,14 +2918,16 @@ app.get("/api/recordings", requireRecordingViewer, (req, res) => {
     const unlockedRecordingIds = isMediaAdmin
         ? new Set()
         : getCurrentUnlockedRecordingIds(req);
-    const recordings = db.prepare(`
+    const result = await pool.query(`
         SELECT id, ${recordingCodeField}, title, description, type, mime_type,
                preaching_date, noise_removed, file_size, published_at,
                thumbnail_name IS NOT NULL AS has_thumbnail
         FROM recordings
         ORDER BY preaching_date DESC, published_at DESC, id DESC
-    `).all().map(recording => ({
+    `);
+    const recordings = result.rows.map(recording => ({
         ...recording,
+        file_size: Number(recording.file_size),
         is_unlocked: Boolean(
             isMediaAdmin ||
             unlockedRecordingIds.has(recording.id)
@@ -2978,12 +2937,13 @@ app.get("/api/recordings", requireRecordingViewer, (req, res) => {
     res.json({ recordings });
 });
 
-app.get("/api/recordings/:id/thumbnail", requireRecordingViewer, (req, res) => {
-    const thumbnail = db.prepare(`
+app.get("/api/recordings/:id/thumbnail", requireRecordingViewer, async (req, res) => {
+    const result = await pool.query(`
         SELECT thumbnail_name, thumbnail_mime_type
         FROM recordings
-        WHERE id = ?
-    `).get(req.params.id);
+        WHERE id = $1
+    `, [req.params.id]);
+    const thumbnail = result.rows[0];
     if (!thumbnail || !thumbnail.thumbnail_name) {
         return res.status(404).json({
             message: "Recording thumbnail not found."
@@ -3015,12 +2975,13 @@ app.get("/api/recordings/:id/thumbnail", requireRecordingViewer, (req, res) => {
     );
 });
 
-app.get("/api/recordings/:id/media", requireRecordingUnlock, (req, res) => {
-    const recording = db.prepare(`
+app.get("/api/recordings/:id/media", requireRecordingUnlock, async (req, res) => {
+    const result = await pool.query(`
         SELECT storage_name, mime_type
         FROM recordings
-        WHERE id = ?
-    `).get(req.params.id);
+        WHERE id = $1
+    `, [req.params.id]);
+    const recording = result.rows[0];
 
     if (!recording) {
         return res.status(404).json({
@@ -3067,9 +3028,11 @@ app.post("/api/forgot-password", async (req, res) => {
         });
     }
 
-    const member = db.prepare(
-        "SELECT id, full_name FROM members WHERE email = ?"
-    ).get(email);
+    const memberResult = await pool.query(
+        "SELECT id, full_name FROM members WHERE email = $1",
+        [email]
+    );
+    const member = memberResult.rows[0];
 
     // Do not reveal whether an email is registered.
     const successMessage =
@@ -3089,15 +3052,15 @@ app.post("/api/forgot-password", async (req, res) => {
 
         const expiresAt = Date.now() + 10 * 60 * 1000;
 
-        db.prepare(`
+        await pool.query(`
             INSERT INTO password_resets
             (email, code_hash, expires_at, attempts)
-            VALUES (?, ?, ?, 0)
+            VALUES ($1, $2, $3, 0)
             ON CONFLICT(email) DO UPDATE SET
                 code_hash = excluded.code_hash,
                 expires_at = excluded.expires_at,
                 attempts = 0
-        `).run(email, codeHash, expiresAt);
+        `, [email, codeHash, expiresAt]);
 
         await brevo.transactionalEmails.sendTransacEmail({
             sender: brevoSender,
@@ -3112,9 +3075,10 @@ app.post("/api/forgot-password", async (req, res) => {
     } catch (error) {
         console.error("Password reset email error:", error);
 
-        db.prepare(
-            "DELETE FROM password_resets WHERE email = ?"
-        ).run(email);
+        await pool.query(
+            "DELETE FROM password_resets WHERE email = $1",
+            [email]
+        );
 
         res.status(500).json({
             message: "Unable to send the email. Please try again later."
@@ -3147,9 +3111,11 @@ app.post("/api/reset-password", async (req, res) => {
         });
     }
 
-    const reset = db.prepare(
-        "SELECT * FROM password_resets WHERE email = ?"
-    ).get(email);
+    const resetResult = await pool.query(
+        "SELECT * FROM password_resets WHERE email = $1",
+        [email]
+    );
+    const reset = resetResult.rows[0];
 
     if (!reset || reset.expires_at < Date.now()) {
         return res.status(400).json({
@@ -3170,9 +3136,10 @@ app.post("/api/reset-password", async (req, res) => {
         .digest("hex");
 
     if (submittedHash !== reset.code_hash) {
-        db.prepare(
-            "UPDATE password_resets SET attempts = attempts + 1 WHERE email = ?"
-        ).run(email);
+        await pool.query(
+            "UPDATE password_resets SET attempts = attempts + 1 WHERE email = $1",
+            [email]
+        );
 
         return res.status(400).json({
             message: "Incorrect verification code."
@@ -3181,13 +3148,16 @@ app.post("/api/reset-password", async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(newPassword, 12);
 
-    db.prepare(
-        "UPDATE members SET password = ? WHERE email = ?"
-    ).run(hashedPassword, email);
-
-    db.prepare(
-        "DELETE FROM password_resets WHERE email = ?"
-    ).run(email);
+    await withTransaction(async client => {
+        await client.query(
+            "UPDATE members SET password = $1 WHERE email = $2",
+            [hashedPassword, email]
+        );
+        await client.query(
+            "DELETE FROM password_resets WHERE email = $1",
+            [email]
+        );
+    });
 
     res.json({
         message: "Password reset successful! You can now sign in."
@@ -3196,18 +3166,19 @@ app.post("/api/reset-password", async (req, res) => {
 
 
 // CHECK LOGGED-IN MEMBER
-app.get("/api/me", (req, res) => {
+app.get("/api/me", async (req, res) => {
     if (!req.session.memberId) {
         return res.status(401).json({
             message: "Please sign in."
         });
     }
 
-    const member = db.prepare(`
+    const result = await pool.query(`
         SELECT id, full_name, email
         FROM members
-        WHERE id = ?
-    `).get(req.session.memberId);
+        WHERE id = $1
+    `, [req.session.memberId]);
+    const member = result.rows[0];
 
     if (!member) {
         return res.status(401).json({
