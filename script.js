@@ -466,6 +466,13 @@ if (resetPasswordButton) {
         const newPassword = document.getElementById("newPassword").value;
         const message = document.getElementById("resetMessage");
 
+        if (!/^\d{6}$/.test(code)) {
+            message.style.color = "red";
+            message.textContent =
+                "Enter the 6-digit verification code sent to your email.";
+            return;
+        }
+
         resetPasswordButton.disabled = true;
         resetPasswordButton.textContent = "Resetting...";
         message.textContent = "";

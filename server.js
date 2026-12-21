@@ -815,7 +815,7 @@ app.post("/api/login", async (req, res) => {
             [email.trim().toLowerCase()]
         );
         const member = result.rows[0];
-
+        console.log("LOGIN CHECK - Member found:", Boolean(member));
         if (!member) {
             return res.status(401).json({
                 message: "Invalid email or password."
@@ -826,7 +826,7 @@ app.post("/api/login", async (req, res) => {
             password,
             member.password
         );
-
+        console.log("LOGIN CHECK - Password matches:", passwordMatches);
         if (!passwordMatches) {
             return res.status(401).json({
                 message: "Invalid email or password."
