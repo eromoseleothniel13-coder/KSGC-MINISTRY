@@ -774,7 +774,15 @@ app.get("/financial-dashboard.html", (req, res) => {
 
 app.get("/", (req, res) => {
     res.set("Cache-Control", "no-store");
-    res.sendFile(path.join(__dirname, "index.html"));
+    const hasRegisteredMembers = db.prepare(`
+        SELECT 1
+        FROM members
+        LIMIT 1
+    `).get();
+    res.sendFile(path.join(
+        __dirname,
+        hasRegisteredMembers ? "login.html" : "index.html"
+    ));
 });
 
 app.get("/index.html", (req, res) => {
@@ -783,7 +791,7 @@ app.get("/index.html", (req, res) => {
 
 app.get("/register", (req, res) => {
     res.set("Cache-Control", "no-store");
-    res.sendFile(path.join(__dirname, "register.html"));
+    res.sendFile(path.join(__dirname, "index.html"));
 });
 
 app.get("/devotion.html", (req, res) => {

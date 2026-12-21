@@ -3,643 +3,90 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Knowledge of Salvation Glorious Church</title>
+    <title>K.S.G.C Member Registration</title>
 
-    <link rel="stylesheet" href="church-style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<!-- ================= NAVIGATION ================= -->
+    <main class="registration-container">
 
-<nav>
-
-    <a href="#" class="logo">
-        <img src="logo.png" alt="KSGC Logo">
-    </a>
-
-    <div class="menu-toggle" onclick="toggleMenu()">
-        ☰
-    </div>
-
-       <div class="nav-links" id="navLinks">
-
-    <a href="index.html#Home" onclick="closeMenu()">Home</a>
-
-    <div class="dropdown">
-
-        <a href="#" class="dropbtn" onclick="toggleDropdown(event)">
-            Who We Are
-            <span>▾</span>
-        </a>
-
-        <div class="dropdown-content">
-
-            <a href="about.html" onclick="closeMenu()">About Us</a>
-
-            <a href="purpose.html" onclick="closeMenu()">Our Purpose</a>
-
-            <a href="mission.html" onclick="closeMenu()">Our Mission</a>
-
-            <a href="statement-of-faith.html" onclick="closeMenu()">Statement of Faith</a>
-            <a href="ministry-focus.html" onclick="closeMenu()">Ministry Focus</a>
-            <a href="promise.html"onclick="closeMenu()">God's Promise</a>
-            <a href="message.html" onclick="closeMenu()">God's Messages</a>
-
+        <div class="registration-logo">
+            <img src="image/ksgc-logo.png" alt="K.S.G.C Logo">
         </div>
 
-    </div>
-        <a href="sermons.html" onclick="closeMenu()">Sermons</a>
+        <h2>Member Registration</h2>
 
+        <p>Create your account to access the K.S.G.C Members Portal.</p>
 
-    <a href="index.html#Contact" onclick="closeMenu()">Contact</a>
-    <a href="index.html#Events" onclick="closeMenu()">Events</a>
-
-</div>
-
-</nav>
-
-<!-- ================= HERO ================= -->
-
-<section class="hero">
-
-    <h1>Knowledge Of Salvation Glorious Church</h1>
-
-    <p>
-        Preparing A Glorious Church For The Coming Of Jesus Christ
-    </p>
-
-    <div class="hero-buttons">
-        <button>Watch Live</button>
-        <button>Plan Your Visit</button>
-    </div>
-
-</section>
-<!-- ================= POPUP ================= -->
-
-<div class="popup" id="versePopup">
-
-    <div class="popup-content">
-
-        <span class="close"
-        onclick="closeVerse()">
-
-            &times;
-
-        </span>
-
-        <div class="bible-book">
-
-            <div class="bible-page">
-
-                <h2 id="verseTitle">
-                    Obadiah 1:17
-                </h2>
-
-                <p id="verseText">
-
-                    But upon mount Zion shall be deliverance, and there shall be holiness; and the house of Jacob shall possess their possessions.
-
-                </p>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-<section id="Events" class="events-section animate-on-scroll">
-
-    <div class="events-heading">
-
-        <i class="fa-solid fa-calendar-days"></i>
-
-        <h2>
-            OUR EVENTS
-        </h2>
-
-        <p>
-            Join us in worship, fellowship, prayer and thanksgiving
-            as we grow together in Christ.
-        </p>
-
-    </div>
-
-
-    <div class="events-grid">
-
-
-        <!-- ================= MONTHLY THANKSGIVING ================= -->
-
-        <div class="event-card">
-
-            <div class="event-date">
-
-                <span class="event-day">
-                    1ST
-                </span>
-
-                <span class="event-month">
-                    SUNDAY
-                </span>
-
-            </div>
-
-
-            <div class="event-details">
-
-                <span class="event-category">
-                    THANKSGIVING
-                </span>
-
-                <h3>
-                    Monthly Thanksgiving
-                </h3>
-
-                <p>
-                    A special time to gather as a church family
-                    and give thanks to God for His goodness,
-                    faithfulness, protection and blessings.
-                </p>
-
-
-                <div class="event-info">
-
-                    <span>
-                        <i class="fa-solid fa-calendar-week"></i>
-                        Every 1st Sunday
-                    </span>
-
-                    <span>
-                        <i class="fa-solid fa-location-dot"></i>
-                        KSGC
-                    </span>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- ================= WELFARE & TESTIMONY ================= -->
-
-        <div class="event-card">
-
-            <div class="event-date">
-
-                <span class="event-day">
-                    1ST
-                </span>
-
-                <span class="event-month">
-                    SUNDAY
-                </span>
-
-            </div>
-
-
-            <div class="event-details">
-
-                <span class="event-category">
-                    WELFARE & TESTIMONY
-                </span>
-
-                <h3>
-                    Welfare & Testimony Sunday
-                </h3>
-
-                <p>
-                    A time of fellowship, sharing testimonies,
-                    encouraging one another and caring for the
-                    needs of God's people within the church family.
-                </p>
-
-
-                <div class="event-info">
-
-                    <span>
-                        <i class="fa-solid fa-calendar-week"></i>
-                        Every 1st Sunday
-                    </span>
-
-                    <span>
-                        <i class="fa-solid fa-location-dot"></i>
-                        KSGC
-                    </span>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- ================= MONTHLY VIGIL ================= -->
-
-        <div class="event-card">
-
-            <div class="event-date">
-
-                <span class="event-day">
-                    LAST
-                </span>
-
-                <span class="event-month">
-                    FRIDAY
-                </span>
-
-            </div>
-
-
-            <div class="event-details">
-
-                <span class="event-category">
-                    VIGIL
-                </span>
-
-                <h3>
-                    Monthly Vigil
-                </h3>
-
-                <p>
-                    A night of prayer, worship and seeking the
-                    presence of God as we commit our lives,
-                    families and church into His hands.
-                </p>
-
-
-                <div class="event-info">
-
-                    <span>
-                        <i class="fa-solid fa-calendar-week"></i>
-                        Every Last Friday
-                    </span>
-
-                    <span>
-                        <i class="fa-solid fa-location-dot"></i>
-                        KSGC
-                    </span>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-    </div>
-
-</section>
-
-<section id="Contact" class="contact-section a">
-
-    <div class="contact-heading">
-
-        <i class="fa-solid fa-envelope"></i>
-
-        <h2>
-            CONTACT US
-        </h2>
-
-        <p>
-            We would be glad to hear from you.
-            Connect with Knowledge Of Salvation Glorious Church.
-        </p>
-
-    </div>
-
-
-    <div class="contact-content">
-
-
-        <!-- ================= WHATSAPP ================= -->
-
-        <div class="contact-card">
-
-            <div class="contact-icon">
-
-                <i class="fa-brands fa-whatsapp"></i>
-
-            </div>
-
-            <h3>
-                WhatsApp
-            </h3>
-
-            <p>
-                09021504533
-            </p>
-
-            <span>
-                WhatsApp only
-            </span>
-
-            <a href="https://wa.me/2349021504533"
-               class="contact-button"
-               target="_blank">
-
-                <i class="fa-brands fa-whatsapp"></i>
-
-                Chat With Us
-
-            </a>
-
-        </div>
-
-
-    <!-- ================= CHURCH ================= -->
-
-<div class="contact-card">
-
-    <div class="contact-icon">
-
-        <i class="fa-solid fa-church"></i>
-
-    </div>
-
-    <h3>
-        Knowledge Of Salvation Glorious Church
-    </h3>
-
-    <p>
-        ksgcministry23@gmail.com
-    </p>
-
-    <span>
-        Email us
-    </span>
-
-    <a href="mailto:ksgcministry23@gmail.com"
-       class="contact-button">
-
-        <i class="fa-solid fa-envelope"></i>
-
-        Send Us an Email
-
-    </a>
-
-</div>
-
-
-    </div>
-
-</section>
-
-<!-- ================= FOOTER ================= -->
-
-<footer class="site-footer">
-
-    <div class="footer-content">
-
-        <div class="footer-logo">
-
-            <img src="logo.png"
-                 alt="KSGC Logo">
-
-            <h3>
-                Knowledge Of Salvation Glorious Church
-            </h3>
-
-            <p>
-                Knowing Christ. Growing in Christ.
-                Making Christ Known.
-            </p>
-
-        </div>
-
-
-        <div class="footer-links">
-
-            <h4>
-                Quick Links
-            </h4>
-
-            <a href="index.html">
-                Home
-            </a>
-
-            <a href="index.html#Events">
-                Events
-            </a>
-
-            <a href="sermons.html">
-                Sermons
-            </a>
-
-            <a href="index.html#Contact">
-                Contact
-            </a>
-
-        </div>
-
-
-        <div class="footer-contact">
-
-            <h4>
-                Connect With Us
-            </h4>
-
-            <a href="https://wa.me/2349021504533"
-               target="_blank">
-
-                <i class="fa-brands fa-whatsapp"></i>
-                09021504533
-            </a>
-
-            <a href="mailto:ksgcministry23@gmail.com">
-
-                <i class="fa-solid fa-envelope"></i>
-                ksgcministry23@gmail.com
-
-            </a>
-
-        </div>
-
-    </div>
-
-
-    <div class="footer-bottom">
-
-        <p>
-            &copy; 2026 Knowledge Of Salvation Glorious Church.
-            All Rights Reserved.
-        </p>
-
-    </div>
-
-</footer>
-<!-- ================= JAVASCRIPT ================= -->
-
-<script>
-
-function openVerse(title, verse){
-
-    document.getElementById("verseTitle").innerHTML = title;
-
-    document.getElementById("verseText").innerHTML = verse;
-
-    document.getElementById("versePopup").style.display = "flex";
-
-}
-
-function closeVerse(){
-
-    document.getElementById("versePopup").style.display = "none";
-
-}
-
-function toggleMenu() {
-    document.getElementById("navLinks").classList.toggle("show");
-}
-function toggleDropdown(event) {
-
-    event.preventDefault();
-
-    const dropdown = event.currentTarget.parentElement;
-
-    dropdown.classList.toggle("open");
-
-}
-
-function closeMenu() {
-    document.getElementById("navLinks").classList.remove("show");
-}
-
-</script>
-<script>
-
-/* ================= SCROLL ANIMATION ================= */
-
-const animatedElements =
-    document.querySelectorAll(".animate-on-scroll");
-
-const animationObserver =
-    new IntersectionObserver((entries) => {
-
-        entries.forEach((entry) => {
-
-            if (entry.isIntersecting) {
-
-                entry.target.classList.add("visible");
-
-            }
-
-        });
-
-    }, {
-        threshold: 0.15
-    });
-
-
-animatedElements.forEach((element) => {
-
-    animationObserver.observe(element);
-
-});
-
-</script>
-
-
-<!-- ================= KSGC AI CHATBOT ================= -->
-
-<div id="ksgc-chatbot">
-
-    <!-- Chat Button -->
-    <button id="ksgc-chat-button"
-            onclick="toggleKSGCChat()"
-            aria-label="Open KSGC AI Assistant">
-
-        <i class="fa-solid fa-comments"></i>
-
-        <span>Chat with KSGC</span>
-
-    </button>
-
-
-    <!-- Chat Window -->
-    <div id="ksgc-chat-window">
-
-        <div class="ksgc-chat-header">
-
-            <div>
-                <strong>KSGC AI Assistant</strong>
-
-                <small>
-                    Knowledge Of Salvation Glorious Church
-                </small>
-            </div>
-
-            <button onclick="toggleKSGCChat()"
-                    aria-label="Close chat">
-                ×
-            </button>
-
-        </div>
-
-
-        <div id="ksgc-chat-messages">
-
-            <div class="ksgc-message ai">
-
-                Hello! 👋
-
-                <br><br>
-
-                Welcome to Knowledge Of Salvation Glorious Church.
-                How can I help you today?
-
-            </div>
-
-        </div>
-
-
-        <div class="ksgc-chat-options">
-
-            <button onclick="ksgcQuestion('Tell me about KSGC')">
-                About KSGC
-            </button>
-
-            <button onclick="ksgcQuestion('What are your church events?')">
-                Events
-            </button>
-
-            <button onclick="ksgcQuestion('What sermons are available?')">
-                Sermons
-            </button>
-
-            <button onclick="ksgcQuestion('I want to speak with someone')">
-                Talk to a person
-            </button>
-
-        </div>
-
-
-        <div class="ksgc-chat-input">
+        <form id="registrationForm">
 
             <input
                 type="text"
-                id="ksgc-user-input"
-                placeholder="Ask KSGC anything..."
-                onkeydown="if(event.key === 'Enter') sendKSGCMessage()"
+                id="fullName"
+                placeholder="Full Name"
+                required
             >
 
-            <button onclick="sendKSGCMessage()"
-                    aria-label="Send message">
+            <input
+                type="email"
+                id="email"
+                placeholder="Email Address"
+                required
+            >
 
-                <i class="fa-solid fa-paper-plane"></i>
+            <div class="password-container">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Create Password"
+                    required
+                >
 
+                <button type="button" class="eye-button"
+                    aria-label="Show password"
+                    onclick="togglePassword('password', this)">
+                    <i data-lucide="eye"></i>
+                </button>
+            </div>
+
+            <div class="password-container">
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Confirm Password"
+                    required
+                >
+
+                <button type="button" class="eye-button"
+                    aria-label="Show confirm password"
+                    onclick="togglePassword('confirmPassword', this)">
+                    <i data-lucide="eye"></i>
+                </button>
+            </div>
+
+            <button type="button" id="submitRegistration">
+                Register
             </button>
 
-        </div>
+            <p id="message"></p>
 
-    </div>
+            <p class="signin-text">
+             Already have an account?
+            <a href="login.html">Sign in</a>
+</p>
 
-</div>
+        </form>
+
+    </main>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+
+    <script src="script.js"></script>
 
 </body>
 </html>
