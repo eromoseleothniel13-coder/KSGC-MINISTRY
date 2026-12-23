@@ -33,6 +33,47 @@ window.addEventListener("offline", updateNetworkStatus);
 window.addEventListener("online", updateNetworkStatus);
 updateNetworkStatus();
 
+let deferredInstallPrompt = null;
+const installAppButton = document.createElement("button");
+installAppButton.className = "pwa-install-button";
+installAppButton.type = "button";
+installAppButton.textContent = "Install App";
+installAppButton.setAttribute("aria-label", "Install K.S.G.C Ministry app");
+installAppButton.hidden = true;
+document.body.append(installAppButton);
+
+window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    installAppButton.hidden = false;
+});
+
+installAppButton.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+
+    try {
+        await deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+    } catch (error) {
+        console.error("PWA installation prompt failed:", error);
+    } finally {
+        deferredInstallPrompt = null;
+        installAppButton.hidden = true;
+    }
+});
+
+window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    installAppButton.hidden = true;
+});
+
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/service-worker.js")
+        .catch(error => {
+            console.error("Service worker registration failed:", error);
+        });
+}
+
 
 // ===================================
 // 1. PASSWORD VISIBILITY
@@ -2433,9 +2474,21 @@ if (financialPortal) {
     ].forEach(formId => {
         const form = document.getElementById(formId);
         form.elements.transactionDate.value = localDateValue();
+        form.addEventListener("invalid", () => {
+            showFinancialMessage(
+                "Complete all required fields before recording this transaction.",
+                true
+            );
+        }, true);
         form.addEventListener("submit", async event => {
             event.preventDefault();
-            if (!form.reportValidity()) return;
+            if (!form.reportValidity()) {
+                showFinancialMessage(
+                    "Complete all required fields before recording this transaction.",
+                    true
+                );
+                return;
+            }
 
             const button = form.querySelector('button[type="submit"]');
             button.disabled = true;
@@ -2458,7 +2511,17 @@ if (financialPortal) {
                 form.reset();
                 form.elements.transactionDate.value = localDateValue();
                 showFinancialMessage(result.message);
-                await refreshFinancialData();
+                try {
+                    await refreshFinancialData();
+                } catch (refreshError) {
+                    console.error(
+                        "Financial transaction was saved, but the portal refresh failed:",
+                        refreshError
+                    );
+                    showFinancialMessage(
+                        `${result.message} The totals could not refresh; reload the portal to view the saved transaction.`
+                    );
+                }
             } catch (error) {
                 showFinancialMessage(
                     error.message || "Unable to record transaction.",
