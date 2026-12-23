@@ -6,6 +6,35 @@
 
 
 // ===================================
+// NETWORK CONNECTION STATUS
+// ===================================
+
+const networkStatus = document.createElement("div");
+networkStatus.className = "network-status";
+networkStatus.setAttribute("role", "status");
+networkStatus.setAttribute("aria-live", "polite");
+networkStatus.hidden = true;
+
+const networkStatusSpinner = document.createElement("span");
+networkStatusSpinner.className = "network-status-spinner";
+networkStatusSpinner.setAttribute("aria-hidden", "true");
+
+const networkStatusMessage = document.createElement("span");
+networkStatusMessage.textContent = "You're offline. Waiting for connection...";
+
+networkStatus.append(networkStatusSpinner, networkStatusMessage);
+document.body.prepend(networkStatus);
+
+function updateNetworkStatus() {
+    networkStatus.hidden = navigator.onLine;
+}
+
+window.addEventListener("offline", updateNetworkStatus);
+window.addEventListener("online", updateNetworkStatus);
+updateNetworkStatus();
+
+
+// ===================================
 // 1. PASSWORD VISIBILITY
 // ===================================
 
