@@ -12,11 +12,47 @@ const { spawn } = require("child_process");
 const multer = require("multer");
 const ffmpegPath = require("ffmpeg-static");
 
+const {
+    S3Client,
+    PutObjectCommand,
+    GetObjectCommand,
+    DeleteObjectCommand
+} = require("@aws-sdk/client-s3");
+
+const { Upload } = require("@aws-sdk/lib-storage");
+
 // EXPRESS APP
 const app = express();
 
 // SUPABASE DATABASE
 const pool = require("./database");
+
+const b2 = new S3Client({
+    endpoint: process.env.B2_ENDPOINT,
+    region: process.env.B2_REGION,
+    credentials: {
+        accessKeyId: process.env.B2_KEY_ID,
+        secretAccessKey: process.env.B2_APPLICATION_KEY
+    }
+});
+
+const B2_BUCKET = process.env.B2_BUCKET_NAME;
+
+async function uploadToB2(filePath, storageKey, mimeType) {
+    const upload = new Upload({
+        client: b2,
+        params: {
+            Bucket: B2_BUCKET,
+            Key: storageKey,
+            Body: fs.createReadStream(filePath),
+            ContentType: mimeType
+        },
+        partSize: 10 * 1024 * 1024,
+        queueSize: 2
+    });
+
+    await upload.done();
+}
 
 // RECORDING STORAGE
 const recordingStorageDirectory = path.resolve(
