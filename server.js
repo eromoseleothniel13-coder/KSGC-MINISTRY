@@ -4,6 +4,7 @@ const Brevo = require("@getbrevo/brevo");
 const crypto = require("crypto");
 const express = require("express");
 const session = require("express-session");
+const PgSession = require("connect-pg-simple")(session);
 const bcrypt = require("bcryptjs");
 const fs = require("fs");
 const os = require("os");
@@ -238,6 +239,10 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(session({
     secret: sessionSecret || "ksgc-development-secret-change-before-deployment",
+    store: new PgSession({
+        pool,
+        createTableIfMissing: true
+    }),
     resave: false,
     saveUninitialized: false,
     cookie: {
