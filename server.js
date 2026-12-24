@@ -566,19 +566,25 @@ function hasValidThumbnailSignature(file) {
         data.toString("ascii", 8, 12) === "WEBP";
 }
 
-function setRecordingProcessProgress(id, progress, complete = false) {
+function setRecordingProcessProgress(
+    id,
+    progress,
+    complete = false,
+    outcome = {}
+) {
     if (!recordingProgressIdPattern.test(id)) {
         return;
     }
 
     recordingProcessProgress.set(id, {
         progress: Math.max(1, Math.min(100, Math.round(progress))),
-        complete
+        complete,
+        ...outcome
     });
     if (complete) {
         const timer = setTimeout(() => {
             recordingProcessProgress.delete(id);
-        }, 60 * 1000);
+        }, 10 * 60 * 1000);
         timer.unref();
     }
 }
@@ -1549,6 +1555,9 @@ app.post("/api/media/recordings", (req, res) => {
         let thumbnailName;
         let thumbnailMimeType;
         let storedThumbnailPath;
+        let responseSent = false;
+        let noiseRemoved = false;
+        let progressId = "";
         const mediaFile = req.files?.mediaFile?.[0];
         const thumbnailFile = req.files?.thumbnail?.[0];
         try {
@@ -1605,7 +1614,7 @@ app.post("/api/media/recordings", (req, res) => {
             const description = String(req.body.description || "").trim();
             const type = String(req.body.type || "");
             const removeNoise = String(req.body.removeNoise || "");
-            const progressId = String(req.body.progressId || "");
+            progressId = String(req.body.progressId || "");
 
             if (!title || title.length > 150) {
                 return res.status(400).json({
@@ -1667,7 +1676,7 @@ app.post("/api/media/recordings", (req, res) => {
 
             let fileToPublish = mediaFile.path;
             let publishedMimeType = mimeType;
-            const noiseRemoved = removeNoise === "yes";
+            noiseRemoved = removeNoise === "yes";
 
             if (noiseRemoved) {
                 if (!ffmpegPath) {
@@ -1710,6 +1719,12 @@ app.post("/api/media/recordings", (req, res) => {
                     ];
 
                 setRecordingProcessProgress(progressId, 1);
+                responseSent = true;
+                res.status(202).json({
+                    processing: true,
+                    progressId,
+                    message: "Upload received. Removing background noise..."
+                });
                 await runFfmpegWithProgress(ffmpegPath, ffmpegArguments, {
                     timeout: 20 * 60 * 1000,
                     maxBuffer: 16 * 1024 * 1024,
@@ -1717,7 +1732,7 @@ app.post("/api/media/recordings", (req, res) => {
                 }, progress => {
                     setRecordingProcessProgress(progressId, progress);
                 });
-                setRecordingProcessProgress(progressId, 100, true);
+                setRecordingProcessProgress(progressId, 100);
 
                 fileToPublish = outputPath;
                 publishedMimeType = isVideo ? "video/mp4" : "audio/mpeg";
@@ -1806,11 +1821,17 @@ app.post("/api/media/recordings", (req, res) => {
 
     throw error;
 };
+            if (noiseRemoved) {
+                setRecordingProcessProgress(progressId, 100, true, {
+                    success: true,
+                    message: "Recording published with background noise removed."
+                });
+            }
+            if (!responseSent) {
+                res.status(201).json({ message: "Recording published." });
+            }
         } catch (error) {
             console.error("Recording publish failed:", error);
-            recordingProcessProgress.delete(
-                String(req.body.progressId || "")
-            );
             if (storedFilePath) {
                 try {
                     await fs.promises.rm(storedFilePath, { force: true });
@@ -1821,10 +1842,22 @@ app.post("/api/media/recordings", (req, res) => {
 
             const processingFailed = stage === "processing";
             const timedOut = error.code === "ETIMEDOUT";
+            const message = processingFailed
+                ? "Unable to remove background noise from this media. For video, make sure it has an audio track."
+                : noiseRemoved
+                    ? "Noise removal completed, but the recording could not be published."
+                    : "Unable to publish this recording. Please try again.";
+            if (noiseRemoved) {
+                const currentProgress =
+                    recordingProcessProgress.get(progressId)?.progress || 1;
+                setRecordingProcessProgress(progressId, currentProgress, true, {
+                    success: false,
+                    message
+                });
+            }
+            if (responseSent) return;
             return res.status(processingFailed ? (timedOut ? 504 : 422) : 500).json({
-                message: processingFailed
-                    ? "Unable to remove background noise from this media. For video, make sure it has an audio track."
-                    : "Unable to publish this recording. Please try again."
+                message
             });
         } finally {
             await cleanUp();
@@ -1847,6 +1880,9 @@ app.patch("/api/media/recordings/:id", (req, res) => {
         let newMediaPath;
         let newThumbnailPath;
         let committed = false;
+        let responseSent = false;
+        let removeNoise = "";
+        let progressId = "";
         let stage = "validation";
         workingDirectory = req.recordingEditTempDirectory;
 
@@ -1881,8 +1917,8 @@ app.patch("/api/media/recordings/:id", (req, res) => {
             const preachingDate = String(req.body.preachingDate || "").trim();
             const description = String(req.body.description || "").trim();
             const type = String(req.body.type || recording.type);
-            const removeNoise = String(req.body.removeNoise || "");
-            const progressId = String(req.body.progressId || "");
+            removeNoise = String(req.body.removeNoise || "");
+            progressId = String(req.body.progressId || "");
             if (!title || title.length > 150) {
                 return res.status(400).json({
                     message: "Enter a recording title up to 150 characters."
@@ -2040,6 +2076,12 @@ app.patch("/api/media/recordings/:id", (req, res) => {
                     ];
 
                 setRecordingProcessProgress(progressId, 1);
+                responseSent = true;
+                res.status(202).json({
+                    processing: true,
+                    progressId,
+                    message: "Upload received. Removing background noise..."
+                });
                 await runFfmpegWithProgress(ffmpegPath, ffmpegArguments, {
                     timeout: 20 * 60 * 1000,
                     maxBuffer: 16 * 1024 * 1024,
@@ -2047,7 +2089,7 @@ app.patch("/api/media/recordings/:id", (req, res) => {
                 }, progress => {
                     setRecordingProcessProgress(progressId, progress);
                 });
-                setRecordingProcessProgress(progressId, 100, true);
+                setRecordingProcessProgress(progressId, 100);
 
                 storageName = crypto.randomUUID();
                 newMediaPath = path.join(
@@ -2137,7 +2179,7 @@ app.patch("/api/media/recordings/:id", (req, res) => {
                 }
             }
 
-            return res.json({
+            const response = {
                 message: cleanupWarning
                     ? "Recording updated, but an old stored file could not be removed."
                     : removeNoise === "yes"
@@ -2150,12 +2192,17 @@ app.patch("/api/media/recordings/:id", (req, res) => {
                     noiseRemoved: Boolean(noiseRemoved),
                     hasThumbnail: Boolean(thumbnailName)
                 }
-            });
+            };
+            if (removeNoise === "yes") {
+                setRecordingProcessProgress(progressId, 100, true, {
+                    success: true,
+                    message: response.message
+                });
+            }
+            if (responseSent) return;
+            return res.json(response);
         } catch (error) {
             console.error("Recording update failed:", error);
-            recordingProcessProgress.delete(
-                String(req.body.progressId || "")
-            );
             if (!committed) {
                 for (const filePath of [newMediaPath, newThumbnailPath]) {
                     if (!filePath) continue;
@@ -2168,14 +2215,26 @@ app.patch("/api/media/recordings/:id", (req, res) => {
             }
 
             const processingFailed = stage === "processing";
+            const message = processingFailed
+                ? "Unable to remove background noise from this media. For video, make sure it has an audio track."
+                : removeNoise === "yes"
+                    ? "Noise removal completed, but the recording could not be updated."
+                    : "Unable to update this recording. Please try again.";
+            if (removeNoise === "yes") {
+                const currentProgress =
+                    recordingProcessProgress.get(progressId)?.progress || 1;
+                setRecordingProcessProgress(progressId, currentProgress, true, {
+                    success: false,
+                    message
+                });
+            }
+            if (responseSent) return;
             return res.status(
                 processingFailed
                     ? (error.code === "ETIMEDOUT" ? 504 : 422)
                     : 500
             ).json({
-                message: processingFailed
-                    ? "Unable to remove background noise from this media. For video, make sure it has an audio track."
-                    : "Unable to update this recording. Please try again."
+                message
             });
         } finally {
             const temporaryDirectory =
@@ -2235,6 +2294,7 @@ app.delete("/api/media/recordings/:id", async (req, res) => {
 });
 
 app.get("/api/media/processing/:id", (req, res) => {
+    res.set("Cache-Control", "no-store");
     if (!req.session.mediaAdmin) {
         return res.status(401).json({
             message: "Please sign in as a media administrator."

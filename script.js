@@ -657,9 +657,16 @@ if (mediaAdminLogout) {
 }
 
 // MEDIA ADMIN RECORDING PUBLISH
-function startRecordingProgressPolling(progressId, progress, percentLabel, onError) {
+function startRecordingProgressPolling(
+    progressId,
+    progress,
+    percentLabel,
+    onError,
+    onComplete
+) {
     let active = true;
     let timer;
+    let retryDelay = 1000;
 
     async function poll() {
         try {
@@ -671,12 +678,24 @@ function startRecordingProgressPolling(progressId, progress, percentLabel, onErr
                 throw new Error(result.message || "Unable to load processing progress.");
             }
 
+            if (!active) return;
+            retryDelay = 1000;
             progress.value = result.progress;
             percentLabel.textContent = `${result.progress}%`;
-            if (result.complete || !active) return;
+            if (result.complete) {
+                active = false;
+                if (onComplete) onComplete(result);
+                return;
+            }
             timer = window.setTimeout(poll, 500);
         } catch (error) {
             if (!active) return;
+            if (error instanceof TypeError) {
+                percentLabel.textContent = "Reconnecting...";
+                timer = window.setTimeout(poll, retryDelay);
+                retryDelay = Math.min(retryDelay * 2, 10000);
+                return;
+            }
             active = false;
             percentLabel.textContent = "Progress unavailable";
             onError(error);
@@ -773,23 +792,47 @@ if (recordingPublishForm) {
             : "Publishing...";
         publishMessage.style.color = "#64748b";
         publishMessage.textContent = choice.value === "yes"
-            ? "Cleaning the audio track and publishing. Video processing may take a while."
+            ? "Uploading recording before background-noise removal..."
             : "Publishing the original recording...";
 
         let stopProgressPolling = () => {};
+        let processingAccepted = false;
+        let progressId;
+
+        function finishBackgroundProcessing(result) {
+            stopProgressPolling();
+            processingProgress.hidden = true;
+            processingPercent.hidden = true;
+            publishOriginalButton.disabled = false;
+            publishNoiseButton.disabled = false;
+            actionButton.textContent = originalButtonText;
+
+            if (result.success) {
+                processingProgress.value = 100;
+                processingPercent.textContent = "100%";
+                publishMessage.style.color = "green";
+                publishMessage.textContent =
+                    result.message || "Recording published with background noise removed.";
+                recordingPublishForm.reset();
+                updatePublishAction();
+
+                const adminRecordingsList =
+                    document.getElementById("adminRecordingsList");
+                if (adminRecordingsList) {
+                    loadPublishedRecordings(adminRecordingsList);
+                }
+                return;
+            }
+
+            publishMessage.style.color = "#d12b2b";
+            publishMessage.textContent =
+                result.message || "Unable to remove background noise and publish.";
+        }
+
         try {
             if (choice.value === "yes") {
-                const progressId = crypto.randomUUID();
+                progressId = crypto.randomUUID();
                 formData.append("progressId", progressId);
-                stopProgressPolling = startRecordingProgressPolling(
-                    progressId,
-                    processingProgress,
-                    processingPercent,
-                    error => {
-                        publishMessage.textContent =
-                            error.message || "Unable to load processing progress.";
-                    }
-                );
             }
 
             const response = await fetch("/api/media/recordings", {
@@ -809,10 +852,23 @@ if (recordingPublishForm) {
                 throw new Error(result.message || "Unable to publish recording.");
             }
 
-            if (choice.value === "yes") {
-                processingProgress.value = 100;
-                processingPercent.textContent = "100%";
+            if (choice.value === "yes" && result.processing) {
+                processingAccepted = true;
+                publishMessage.textContent = result.message;
+                stopProgressPolling = startRecordingProgressPolling(
+                    progressId,
+                    processingProgress,
+                    processingPercent,
+                    error => finishBackgroundProcessing({
+                        success: false,
+                        message: error.message ||
+                            "Unable to load processing progress."
+                    }),
+                    finishBackgroundProcessing
+                );
+                return;
             }
+
             publishMessage.style.color = "green";
             publishMessage.textContent = result.message;
 
@@ -829,12 +885,14 @@ if (recordingPublishForm) {
             publishMessage.textContent =
                 error.message || "Unable to publish recording.";
         } finally {
-            stopProgressPolling();
-            processingProgress.hidden = true;
-            processingPercent.hidden = true;
-            publishOriginalButton.disabled = false;
-            publishNoiseButton.disabled = false;
-            actionButton.textContent = originalButtonText;
+            if (!processingAccepted) {
+                stopProgressPolling();
+                processingProgress.hidden = true;
+                processingPercent.hidden = true;
+                publishOriginalButton.disabled = false;
+                publishNoiseButton.disabled = false;
+                actionButton.textContent = originalButtonText;
+            }
         }
     });
 }
@@ -1490,6 +1548,35 @@ if (recordingEditPageForm) {
         );
 
         let stopProgressPolling = () => {};
+        let processingAccepted = false;
+        let progressId;
+
+        function finishBackgroundUpdate(result) {
+            stopProgressPolling();
+            processingProgress.hidden = true;
+            processingPercent.hidden = true;
+
+            if (result.success) {
+                processingProgress.value = 100;
+                processingPercent.textContent = "100%";
+                setEditPageMessage(
+                    result.message || "Recording updated and background noise removed.",
+                    false
+                );
+                window.setTimeout(() => {
+                    window.location.href = "/media-admin.html?recordingUpdated=1";
+                }, 700);
+                return;
+            }
+
+            setEditPageMessage(
+                result.message || "Unable to remove background noise.",
+                true
+            );
+            saveButton.disabled = false;
+            deleteButton.disabled = false;
+        }
+
         try {
             const formData = new FormData();
             formData.append(
@@ -1516,17 +1603,8 @@ if (recordingEditPageForm) {
             if (thumbnailFile) formData.append("thumbnail", thumbnailFile);
             if (removeNoise) {
                 formData.append("removeNoise", "yes");
-                const progressId = crypto.randomUUID();
+                progressId = crypto.randomUUID();
                 formData.append("progressId", progressId);
-                stopProgressPolling = startRecordingProgressPolling(
-                    progressId,
-                    processingProgress,
-                    processingPercent,
-                    error => setEditPageMessage(
-                        error.message || "Unable to load processing progress.",
-                        true
-                    )
-                );
             }
 
             const response = await fetch(
@@ -1536,6 +1614,22 @@ if (recordingEditPageForm) {
             const result = await response.json();
             if (!response.ok) {
                 throw new Error(result.message || "Unable to save changes.");
+            }
+            if (removeNoise && result.processing) {
+                processingAccepted = true;
+                setEditPageMessage(result.message, false);
+                stopProgressPolling = startRecordingProgressPolling(
+                    progressId,
+                    processingProgress,
+                    processingPercent,
+                    error => finishBackgroundUpdate({
+                        success: false,
+                        message: error.message ||
+                            "Unable to load processing progress."
+                    }),
+                    finishBackgroundUpdate
+                );
+                return;
             }
             if (removeNoise) {
                 processingProgress.value = 100;
@@ -1558,7 +1652,7 @@ if (recordingEditPageForm) {
             saveButton.disabled = false;
             deleteButton.disabled = false;
         } finally {
-            stopProgressPolling();
+            if (!processingAccepted) stopProgressPolling();
         }
     });
 }
